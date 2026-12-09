@@ -44,7 +44,7 @@ date_format: YYYY-MM-DD
 comment:
   enable: true
   twikoo:
-    env_id: 'tkserver.quhou.top' # 填入你的 Twikoo 后端地址，例如 https://your-twikoo.vercel.app 或 CloudBase envId
+    env_id: 'https://tkserver.quhou.top' # 填入你的 Twikoo 后端地址，例如 https://your-twikoo.vercel.app 或 CloudBase envId
     region: '' # 仅腾讯云 CloudBase 需要，如 ap-shanghai；Vercel / 自托管留空
     lang: zh-CN
     cdn: https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist/twikoo.all.min.js
