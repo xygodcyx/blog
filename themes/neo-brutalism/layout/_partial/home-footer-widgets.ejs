@@ -1,0 +1,53 @@
+<!-- Full-Width Horizontal Tag Index & Friend Links Band -->
+<section class="home-horizontal-band" aria-label="标签索引与友情链接">
+  <!-- Tag Index (Horizontal Tiled Wall) -->
+  <div class="widget home-band-card">
+    <div class="widget-header widget-header--yellow">
+      <h3 class="widget-title"><%- nb_icon('tag') %> 标签索引 // TAG INDEX</h3>
+      <div class="widget-header-right">
+        <span class="widget-code">共 <%= site.tags.length %> 个</span>
+        <a href="<%= url_for('/tag') %>" class="widget-head-link">
+          <span>全部</span>
+          <%- nb_icon('arrow-right') %>
+        </a>
+      </div>
+    </div>
+    <div class="widget-body">
+      <div class="horizontal-tag-wall">
+        <% site.tags.sort('name').each(function(tag) { %>
+          <a href="<%= url_for(tag.path) %>" class="nb-tag nb-tag--counted">
+            <span>#<%= tag.name %></span>
+            <span class="nb-tag-count"><%= tag.posts.length %></span>
+          </a>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Friend Links (Horizontal Tiled Cards) -->
+  <% if (theme.links && Object.keys(theme.links).length > 0) { %>
+    <div class="widget home-band-card">
+      <div class="widget-header">
+        <h3 class="widget-title"><%- nb_icon('link') %> 友情链接 // FRIEND LINKS</h3>
+        <span class="widget-code"><%= Object.keys(theme.links).length %> LINKS</span>
+      </div>
+      <div class="widget-body">
+        <div class="horizontal-links-grid">
+          <% for (var name in theme.links) { %>
+            <%
+              var href = theme.links[name];
+              var cleanHost = href.replace(/^https?:\/\//, '').replace(/\/$/, '');
+            %>
+            <a href="<%= href %>" target="_blank" rel="noopener" class="friend-link-tile">
+              <div class="friend-link-main">
+                <span class="friend-link-name"><%= name %></span>
+                <span class="friend-link-url"><%= cleanHost %></span>
+              </div>
+              <span class="friend-link-arrow" aria-hidden="true"><%- nb_icon('link') %></span>
+            </a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  <% } %>
+</section>

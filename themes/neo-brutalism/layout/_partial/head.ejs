@@ -1,0 +1,29 @@
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="<%= url_for(theme.icon || '/images/favicon.svg') %>" type="image/svg+xml" />
+  <title>
+    <% if (is_home()) { %><%= theme.title || config.title %> — <%= theme.subtitle || config.subtitle %><% } else if (is_post()) { %><%= page.title %> · <%= theme.title || config.title %><% } else if (is_archive()) { %>归档 · <%= theme.title || config.title %><% } else if (is_category()) { %>分类: <%= page.category %> · <%= theme.title || config.title %><% } else if (is_tag()) { %>标签: <%= page.tag %> · <%= theme.title || config.title %><% } else { %><%= page.title %> · <%= theme.title || config.title %><% } %>
+  </title>
+
+  <% if (config.keywords) { %>
+    <meta name="keywords" content="<%= config.keywords %>" />
+  <% } %>
+  <% if (page.description || config.description) { %>
+    <meta name="description" content="<%= page.description || config.description %>" />
+  <% } %>
+
+  <!-- Free Open-Source CJK Font: Noto Sans SC (SIL OFL 1.1) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
+  />
+
+  <link rel="stylesheet" href="<%- url_for('/css/style.css') %>" />
+
+  <% if (theme.math && theme.math.enable) { %>
+    <link rel="stylesheet" href="<%- url_for('/css/math.css') %>" />
+  <% } %>
+</head>

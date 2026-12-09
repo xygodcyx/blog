@@ -1,0 +1,47 @@
+<% if (theme.comment && theme.comment.enable) { %>
+  <%
+    var twikooCfg = theme.comment.twikoo || {};
+    var hasEnvId = Boolean(twikooCfg.env_id && String(twikooCfg.env_id).trim());
+  %>
+  <section class="comments-section" id="comments">
+    <div class="comments-topbar">
+      <h3 class="comments-heading">
+        <%- nb_icon('comment') %>
+        <span>读者留言 // TWIKOO</span>
+      </h3>
+      <span class="widget-code" style="color: var(--nb-yellow);">
+        <%= hasEnvId ? 'LIVE' : 'READY' %>
+      </span>
+    </div>
+
+    <div class="comments-wrap">
+      <% if (!hasEnvId) { %>
+        <div class="comments-setup-banner">
+          <strong>[Twikoo 评论组件已接入 — 等待绑定后端地址]</strong><br />
+          只需 3 分钟免费部署（Vercel + MongoDB Atlas 或腾讯云 CloudBase），然后将后端 URL 填入
+          <code>themes/neo-brutalism/_config.yml</code> 的 <code>comment.twikoo.env_id</code> 即可启用真实留言。
+          详见 <a href="https://twikoo.js.org/quick-start.html" target="_blank" rel="noopener">Twikoo 官方快速上手</a>。
+        </div>
+
+        <!-- Local fallback preview form when env_id is not yet configured -->
+        <form class="comment-form" id="nb-comment-form" style="padding: 0;">
+          <div class="form-row">
+            <input type="text" name="name" placeholder="你的昵称" class="form-input" required />
+            <input type="email" name="email" placeholder="电子邮箱（选填，不公开）" class="form-input" />
+          </div>
+          <textarea name="body" placeholder="写下你的想法、勘误或吐槽……" class="form-textarea" rows="4" required></textarea>
+          <div class="form-footer">
+            <span class="form-note">* 填写 env_id 后此处将自动切换为 Twikoo 评论框</span>
+            <button type="submit" class="nb-btn nb-btn-ink">
+              <%- nb_icon('contact') %>
+              <span>预览提交</span>
+            </button>
+          </div>
+          <div class="form-feedback" id="nb-comment-feedback" role="status" aria-live="polite"></div>
+        </form>
+      <% } else { %>
+        <div id="tcomment"></div>
+      <% } %>
+    </div>
+  </section>
+<% } %>

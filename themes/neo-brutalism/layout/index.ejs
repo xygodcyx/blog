@@ -1,0 +1,128 @@
+<% var posts = page.posts.toArray(); %>
+
+<div class="index-page">
+  <% if (posts.length === 0) { %>
+    <div class="empty-state">
+      <img src="<%= url_for('/images/archive-box-print.jpg') %>" alt="空档案盒插图" />
+      <p class="empty-state-title">档案箱还是空的</p>
+      <p class="empty-state-sub">NO POSTS PUBLISHED YET</p>
+    </div>
+  <% } else if (page.current === 1) { %>
+    <% var featured = posts[0]; %>
+    <!-- Featured Broadsheet Story -->
+    <section class="featured-story">
+      <div class="featured-topbar">
+        <span class="featured-label">
+          <%- nb_icon('pin') %>
+          <span>最新头条 // FEATURED ISSUE</span>
+        </span>
+        <span class="featured-stamp">
+          <%= date(featured.date, theme.date_format || 'YYYY-MM-DD') %>
+        </span>
+      </div>
+
+      <div class="featured-inner">
+        <h2 class="featured-title">
+          <a href="<%= url_for(featured.path) %>"><%= featured.title %></a>
+        </h2>
+
+        <div class="featured-meta">
+          <span class="meta-pill">
+            <%- nb_icon('calendar') %>
+            <span>发布于 <%= date(featured.date, theme.date_format || 'YYYY-MM-DD') %></span>
+          </span>
+          <% if (featured.updated && date(featured.updated, 'YYYY-MM-DD') !== date(featured.date, 'YYYY-MM-DD')) { %>
+            <span class="meta-pill">
+              <%- nb_icon('edit') %>
+              <span>修订 <%= date(featured.updated, 'YYYY-MM-DD') %></span>
+            </span>
+          <% } %>
+          <span class="meta-pill">
+            <%- nb_icon('clock') %>
+            <span>约 <%= reading_minutes(featured.content) %> 分钟</span>
+          </span>
+          <% if (featured.categories && featured.categories.length) { %>
+            <% featured.categories.each(function(cat) { %>
+              <a href="<%= url_for(cat.path) %>" class="meta-pill meta-pill--cat">
+                <%- nb_icon('folder') %>
+                <span><%= cat.name %></span>
+              </a>
+            <% }); %>
+          <% } %>
+        </div>
+
+        <div class="featured-body" id="featured-body">
+          <% if (featured.thumbnail || featured.banner) { %>
+            <figure class="featured-image">
+              <img src="<%= featured.thumbnail || featured.banner %>" alt="<%= featured.title %>" />
+            </figure>
+          <% } %>
+          <%- featured.content %>
+        </div>
+
+        <div class="featured-actions">
+          <a href="<%= url_for(featured.path) %>" class="nb-btn nb-btn-ink">
+            <span>阅读全文</span>
+            <%- nb_icon('arrow-right') %>
+          </a>
+
+          <button type="button" class="nb-btn" id="featured-toggle-btn" onclick="toggleFeatured()">
+            <span>展开预览</span>
+            <%- nb_icon('chevron-down') %>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Story List + Sidebar -->
+    <div class="content-grid">
+      <main>
+        <div class="section-bar">
+          <h3 class="section-bar-title">
+            <%- nb_icon('list') %>
+            <span>更多文章</span>
+          </h3>
+          <span class="section-bar-meta">PAGE <%= pad_index(page.current) %> / <%= pad_index(page.total) %></span>
+        </div>
+
+        <div class="story-list">
+          <% for (var i = 1; i < posts.length; i++) { %>
+            <%- partial('_partial/story-card', { post: posts[i], index: i }) %>
+          <% } %>
+        </div>
+
+        <%- partial('_partial/pagination') %>
+      </main>
+
+      <%- partial('_partial/sidebar') %>
+    </div>
+
+    <%- partial('_partial/home-footer-widgets') %>
+
+  <% } else { %>
+    <!-- Page 2+ -->
+    <div class="content-grid">
+      <main>
+        <div class="section-bar">
+          <h3 class="section-bar-title">
+            <%- nb_icon('list') %>
+            <span>文章列表</span>
+          </h3>
+          <span class="section-bar-meta">PAGE <%= pad_index(page.current) %> / <%= pad_index(page.total) %></span>
+        </div>
+
+        <div class="story-list">
+          <% posts.forEach(function(post, idx) { %>
+            <%- partial('_partial/story-card', { post: post, index: (page.current - 1) * (config.index_generator.per_page || 6) + idx }) %>
+          <% }); %>
+        </div>
+
+        <%- partial('_partial/pagination') %>
+      </main>
+
+      <%- partial('_partial/sidebar') %>
+    </div>
+
+    <%- partial('_partial/home-footer-widgets') %>
+  <% } %>
+</div>

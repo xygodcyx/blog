@@ -1,0 +1,41 @@
+<section class="page-banner page-banner--simple">
+  <div class="page-banner-text">
+    <span class="article-chapter" style="width: fit-content;">
+      <%- nb_icon('folder') %>
+      <span>CATEGORY // 分类归档</span>
+    </span>
+    <h1 class="page-banner-title"><%= page.category %></h1>
+    <p class="page-banner-sub">本分类共收录 <%= page.posts.length %> 篇文章</p>
+  </div>
+</section>
+
+<% if (page.posts && page.posts.length > 0) { %>
+  <div class="story-list">
+    <% var idx = 0; %>
+    <% page.posts.each(function(post) { idx++; %>
+      <%- partial('_partial/story-card', { post: post, index: idx }) %>
+    <% }); %>
+  </div>
+  <%- partial('_partial/pagination') %>
+<% } else { %>
+  <div class="empty-state">
+    <img src="<%= url_for('/images/archive-box-print.jpg') %>" alt="空分类档案插图" />
+    <p class="empty-state-title">此分类下暂无文章</p>
+    <p class="empty-state-sub">EMPTY CATEGORY</p>
+  </div>
+<% } %>
+
+<div class="taxonomy-panel">
+  <div class="taxonomy-panel-head">
+    <%- nb_icon('folder') %>
+    <span>切换分类 // ALL CATEGORIES (<%= site.categories.length %>)</span>
+  </div>
+  <div class="taxonomy-panel-body">
+    <% site.categories.sort('name').each(function(cat) { %>
+      <a href="<%= url_for(cat.path) %>" class="nb-tag <%= page.category === cat.name ? 'current' : '' %>">
+        <span><%= cat.name %></span>
+        <span>(<%= cat.posts.length %>)</span>
+      </a>
+    <% }); %>
+  </div>
+</div>

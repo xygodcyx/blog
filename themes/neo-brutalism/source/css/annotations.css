@@ -1,0 +1,222 @@
+/* ==========================================
+   Neo-Brutalist Editorial Annotations:
+   Paranote (Sidenotes), Marginalia (Term Glosses), Footnotes
+   ========================================== */
+
+/* ----- 1. Paragraph Sidenotes (Paranote) ----- */
+.paranote-paragraph {
+  position: relative;
+  margin-bottom: 1.35em;
+  padding: 0.4rem 0.6rem 0.4rem 0.95rem;
+  border-left: 5px solid var(--nb-yellow);
+  background: rgba(255, 230, 0, 0.08);
+  transition: background-color var(--transition-snap);
+}
+
+.paranote-paragraph:hover {
+  background: rgba(255, 230, 0, 0.22);
+}
+
+.paranote-citation {
+  border-left-color: var(--nb-red);
+  background: rgba(255, 59, 29, 0.06);
+}
+
+.paranote-citation:hover {
+  background: rgba(255, 59, 29, 0.14);
+}
+
+.paranote-editorial {
+  border-left-color: var(--nb-green-dark);
+  background: rgba(182, 244, 55, 0.12);
+}
+
+.paranote-marker {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 0.55rem;
+  padding: 0.25rem 0.6rem;
+  background: var(--nb-sheet);
+  border: var(--nb-border-thin);
+  box-shadow: var(--nb-shadow-xs);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--nb-ink);
+}
+
+.paranote-marker::before {
+  content: 'NOTE // ';
+  color: var(--nb-red);
+}
+
+.paranote-citation .paranote-marker::before {
+  content: 'CITE // ';
+  color: var(--nb-red);
+}
+
+.paranote-editorial .paranote-marker::before {
+  content: 'EDIT // ';
+  color: var(--nb-green-dark);
+}
+
+/* ----- 2. Term Marginalia ----- */
+.marginalia-container {
+  position: relative;
+  display: inline;
+}
+
+.marginalia-term {
+  font-weight: 900;
+  color: var(--nb-ink);
+  background: var(--nb-yellow-pale);
+  border-bottom: 2.5px dashed var(--nb-ink);
+  padding: 0 0.2em;
+  cursor: help;
+  transition: background-color var(--transition-snap);
+}
+
+.marginalia-term:hover {
+  background: var(--nb-yellow);
+}
+
+.marginalia-note {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  width: min(290px, 78vw);
+  padding: 0.65rem 0.85rem;
+  background: var(--nb-sheet);
+  border: var(--nb-border);
+  box-shadow: var(--nb-shadow-sm);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--nb-ink);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 40;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+}
+
+.marginalia-note::before {
+  content: '批注';
+  display: inline-block;
+  margin-right: 0.45rem;
+  padding: 0.05rem 0.35rem;
+  background: var(--nb-ink);
+  color: var(--nb-yellow);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.marginalia-container:hover .marginalia-note,
+.marginalia-container:focus-within .marginalia-note {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* ----- 3. Footnotes ----- */
+.footnote-ref {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  font-weight: 700;
+  padding: 0.02em 0.28em;
+  margin: 0 0.12em;
+  background: var(--nb-yellow);
+  color: var(--nb-ink) !important;
+  border: 1.5px solid var(--nb-ink);
+  text-decoration: none !important;
+  vertical-align: super;
+  line-height: 1.1;
+}
+
+.footnote-ref:hover {
+  background: var(--nb-red);
+  color: var(--nb-white) !important;
+}
+
+.footnotes-separator {
+  margin: 2.5rem 0 1.4rem;
+  border: none;
+  border-top: var(--nb-border);
+  position: relative;
+  overflow: visible;
+}
+
+.footnotes-separator::after {
+  content: 'FOOTNOTES // 注释';
+  position: absolute;
+  top: -0.95em;
+  left: 0;
+  background: var(--nb-ink);
+  color: var(--nb-yellow);
+  padding: 0.15rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.footnotes-list {
+  list-style: none !important;
+  padding-left: 0 !important;
+  counter-reset: nb-fn;
+}
+
+.footnotes-list li {
+  counter-increment: nb-fn;
+  margin-bottom: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--nb-paper);
+  border: var(--nb-border-thin);
+  box-shadow: var(--nb-shadow-xs);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.footnotes-list li::before {
+  content: '[' counter(nb-fn) ']';
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--nb-red);
+  margin-right: 0.5rem;
+}
+
+.footnotes-list li:target {
+  background: var(--nb-yellow);
+}
+
+.footnote-backref {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  background: var(--nb-ink);
+  color: var(--nb-yellow) !important;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  text-decoration: none !important;
+}
+
+@media (max-width: 768px) {
+  .marginalia-note {
+    position: static;
+    display: block;
+    width: auto;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    margin: 0.45rem 0 0.75rem;
+    box-shadow: var(--nb-shadow-xs);
+  }
+}

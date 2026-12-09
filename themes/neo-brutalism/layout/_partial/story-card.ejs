@@ -1,0 +1,55 @@
+<%
+  var postIdx = typeof index !== 'undefined' ? index : 1;
+%>
+<article class="story-card" id="post-<%= post.slug || post.title %>">
+  <div class="story-card-rail" aria-hidden="true">
+    <span class="story-card-index"><%= pad_index(postIdx) %></span>
+    <span class="story-card-accent"></span>
+  </div>
+
+  <div class="story-card-main">
+    <div class="story-card-meta">
+      <span class="story-card-date">
+        <%- nb_icon('calendar') %>
+        <time datetime="<%= date_xml(post.date) %>"><%= date(post.date, theme.date_format || 'YYYY-MM-DD') %></time>
+      </span>
+
+      <% if (post.categories && post.categories.length) { %>
+        <% post.categories.each(function(cat) { %>
+          <a href="<%= url_for(cat.path) %>" class="story-card-cat">
+            <%- nb_icon('folder') %>
+            <span><%= cat.name %></span>
+          </a>
+        <% }); %>
+      <% } %>
+
+      <span>
+        <%- nb_icon('clock') %>
+        约 <%= reading_minutes(post.content) %> 分钟
+      </span>
+    </div>
+
+    <h2 class="story-card-title">
+      <a href="<%= url_for(post.path) %>"><%= post.title %></a>
+    </h2>
+
+    <p class="story-card-excerpt">
+      <%- post.excerpt || safe_truncate(post.content, { length: (theme.index && theme.index.excerpt_length) || 115 }) %>
+    </p>
+
+    <div class="story-card-footer">
+      <div class="story-card-tags">
+        <% if (post.tags && post.tags.length) { %>
+          <% post.tags.each(function(tag) { %>
+            <a href="<%= url_for(tag.path) %>" class="story-card-tag">#<%= tag.name %></a>
+          <% }); %>
+        <% } %>
+      </div>
+
+      <a href="<%= url_for(post.path) %>" class="card-read-more">
+        <span>阅读</span>
+        <%- nb_icon('arrow-right') %>
+      </a>
+    </div>
+  </div>
+</article>

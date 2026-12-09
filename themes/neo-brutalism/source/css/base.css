@@ -1,0 +1,187 @@
+/* ==========================================
+   Base Reset, Raw Drafting Grid & Core Primitives
+   ========================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  color: var(--nb-ink);
+  background-color: var(--nb-paper);
+  /* Subtle raw drafting-pad grid, strictly flat architectural lines */
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+  line-height: 1.75;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--nb-yellow);
+  color: var(--nb-ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* Crisp Accessibility Focus Ring */
+:focus-visible {
+  outline: 3px solid var(--nb-blue);
+  outline-offset: 2px;
+}
+
+/* Custom Hand-Coded Brutalist SVG Icons */
+.nb-icon {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.16em;
+  flex-shrink: 0;
+}
+
+/* Chunky Square Scrollbar */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--nb-paper);
+  border-left: 2px solid var(--nb-ink);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--nb-ink);
+  border: 2px solid var(--nb-paper);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--nb-red);
+}
+
+/* Shared Brutalist Buttons */
+.nb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: var(--nb-sheet);
+  color: var(--nb-ink);
+  border: var(--nb-border);
+  box-shadow: var(--nb-shadow-sm);
+  cursor: pointer;
+  user-select: none;
+  transition: transform var(--transition-snap), box-shadow var(--transition-snap), background-color var(--transition-snap), color var(--transition-snap);
+}
+
+.nb-btn:hover {
+  background: var(--nb-yellow);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--nb-ink);
+}
+
+.nb-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--nb-ink);
+}
+
+.nb-btn-ink {
+  background: var(--nb-ink);
+  color: var(--nb-yellow);
+}
+
+.nb-btn-ink:hover {
+  background: var(--nb-red);
+  color: var(--nb-white);
+}
+
+.nb-btn-yellow {
+  background: var(--nb-yellow);
+  color: var(--nb-ink);
+}
+
+.nb-btn-yellow:hover {
+  background: var(--nb-ink);
+  color: var(--nb-yellow);
+}
+
+/* Shared Tag / Chip */
+.nb-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--nb-sheet);
+  color: var(--nb-ink);
+  border: var(--nb-border-thin);
+  box-shadow: var(--nb-shadow-xs);
+  transition: transform var(--transition-snap), box-shadow var(--transition-snap), background-color var(--transition-snap), color var(--transition-snap);
+}
+
+.nb-tag:hover {
+  background: var(--nb-ink);
+  color: var(--nb-yellow);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--nb-ink);
+}
+
+.nb-tag.current {
+  background: var(--nb-red);
+  color: var(--nb-white);
+}
+
+/* Utility screen reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

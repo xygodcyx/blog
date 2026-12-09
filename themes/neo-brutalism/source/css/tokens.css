@@ -1,0 +1,46 @@
+/* ==========================================
+   Neo-Brutalism Design Tokens (Raw Press)
+   Strict Risograph Print Ink Palette — Zero Gradients, Zero Slop
+   ========================================== */
+
+:root {
+  /* Surfaces */
+  --nb-paper: #F4F1EA;
+  --nb-sheet: #FFFDF8;
+  --nb-white: #FFFFFF;
+  --nb-cream-muted: #EBE6D9;
+
+  /* Ink & Borders */
+  --nb-ink: #111111;
+  --nb-ink-soft: #3D3A34;
+  --nb-ink-muted: #5C574E;
+
+  /* Spot Print Inks (Disciplined 3+1 system) */
+  --nb-yellow: #FFE600;
+  --nb-yellow-pale: #FFF7B2;
+  --nb-red: #FF3B1D;
+  --nb-red-pale: #FFE5E0;
+  --nb-blue: #2552FF;
+  --nb-blue-pale: #E7EEFF;
+  --nb-green: #B6F437;
+  --nb-green-dark: #1E7A38;
+
+  /* Borders & Hard Shadows */
+  --nb-border: 3px solid var(--nb-ink);
+  --nb-border-thin: 2px solid var(--nb-ink);
+  --nb-shadow-xs: 2px 2px 0 var(--nb-ink);
+  --nb-shadow-sm: 4px 4px 0 var(--nb-ink);
+  --nb-shadow-md: 6px 6px 0 var(--nb-ink);
+  --nb-shadow-lg: 8px 8px 0 var(--nb-ink);
+
+  /* Typography (100% Free SIL OFL fonts) */
+  --font-display: 'Archivo Black', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-heading: 'Space Grotesk', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-body: 'Noto Sans SC', 'Space Grotesk', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Noto Sans SC', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Layout */
+  --container-max: 1240px;
+  --radius: 0px;
+  --transition-snap: 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+}

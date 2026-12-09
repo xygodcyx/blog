@@ -1,0 +1,55 @@
+# Neo-Brutalism Theme Config (Raw Press / 粗野印社)
+
+# 博客标题与副标题
+title: QUHOU
+subtitle: 写点想写的
+tagline: CODE · CIRCUITS · NOTES · GAMES
+
+# 博主信息
+author: 屈侯
+avatar: /images/editor-portrait.jpg
+icon: /images/favicon.svg
+
+# 导航菜单
+menu:
+  首页: /
+  归档: /archives
+  标签: /tag
+  关于: /about
+  联系: /contact
+
+# 侧边栏信息
+sidebar:
+  bio: 写几行代码, 敲几笔字符, 画几根细线, 就这样儿慢慢地过活
+  badge_text: 想你所想, 做你想做
+
+# 友链
+links:
+  Quhou Blog: https://quhou.top/
+  GitHub / xygodcyx: https://github.com/xygodcyx
+
+# 首页设置
+index:
+  featured_count: 1
+  list_count: 6
+  excerpt_length: 120
+
+# 分页
+per_page: 6
+
+# 日期格式
+date_format: YYYY-MM-DD
+
+# 评论区 (Twikoo 免费免登录评论系统)
+comment:
+  enable: true
+  twikoo:
+    env_id: 'tkserver.quhou.top' # 填入你的 Twikoo 后端地址，例如 https://your-twikoo.vercel.app 或 CloudBase envId
+    region: '' # 仅腾讯云 CloudBase 需要，如 ap-shanghai；Vercel / 自托管留空
+    lang: zh-CN
+    cdn: https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist/twikoo.all.min.js
+
+# 数学公式
+math:
+  enable: true
+  engine: katex

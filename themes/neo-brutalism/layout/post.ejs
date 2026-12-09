@@ -1,0 +1,227 @@
+<%
+  var postTocHtml = toc(page.content, { list_number: false, max_depth: 3 });
+%>
+
+<div class="article-layout">
+  <!-- Left Rail: Metadata Ledger + Auto TOC -->
+  <aside class="article-margin-left">
+    <div class="margin-widget">
+      <div class="margin-widget-head margin-widget-head--paper">
+        <%- nb_icon('about') %>
+        <span>文章信息</span>
+      </div>
+      <div class="margin-widget-body">
+        <div class="meta-row">
+          <p class="margin-note">作者</p>
+          <p class="margin-note-em"><%= page.author || config.author %></p>
+        </div>
+        <div class="meta-row">
+          <p class="margin-note">发布日期</p>
+          <p class="margin-note-em"><%= date(page.date, theme.date_format || 'YYYY-MM-DD') %></p>
+        </div>
+        <% if (page.updated && date(page.updated, 'YYYY-MM-DD') !== date(page.date, 'YYYY-MM-DD')) { %>
+          <div class="meta-row">
+            <p class="margin-note">最近修订</p>
+            <p class="margin-note-em"><%= date(page.updated, theme.date_format || 'YYYY-MM-DD') %></p>
+          </div>
+        <% } %>
+        <% if (page.categories && page.categories.length) { %>
+          <div class="meta-row">
+            <p class="margin-note">分类</p>
+            <p class="margin-note-em">
+              <% page.categories.each(function(cat) { %>
+                <a href="<%= url_for(cat.path) %>"><%= cat.name %></a>
+              <% }); %>
+            </p>
+          </div>
+        <% } %>
+        <% if (page.tags && page.tags.length) { %>
+          <div class="meta-row">
+            <p class="margin-note">标签</p>
+            <div class="tag-cloud" style="margin-top: 0.35rem;">
+              <% page.tags.each(function(tag) { %>
+                <a href="<%= url_for(tag.path) %>" class="nb-tag">#<%= tag.name %></a>
+              <% }); %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (postTocHtml && postTocHtml.trim().length > 0) { %>
+      <div class="margin-widget margin-widget--toc">
+        <div class="margin-widget-head">
+          <%- nb_icon('list') %>
+          <span>目录 // TOC</span>
+        </div>
+        <div class="post-toc-body" id="post-toc">
+          <%- postTocHtml %>
+        </div>
+      </div>
+    <% } %>
+  </aside>
+
+  <!-- Center Main Reading Sheet -->
+  <article class="article-main">
+    <header class="article-header">
+      <div class="article-kicker-row">
+        <% if (page.categories && page.categories.length) { %>
+          <% page.categories.each(function(cat) { %>
+            <a href="<%= url_for(cat.path) %>" class="article-chapter">
+              <%- nb_icon('folder') %>
+              <span><%= cat.name %></span>
+            </a>
+          <% }); %>
+        <% } else { %>
+          <span class="article-chapter">
+            <%- nb_icon('register') %>
+            <span>ARTICLE</span>
+          </span>
+        <% } %>
+      </div>
+
+      <h1 class="article-title"><%= page.title %></h1>
+
+      <% if (page.subtitle || page.description) { %>
+        <p class="article-subtitle"><%= page.subtitle || page.description %></p>
+      <% } %>
+
+      <div class="article-toolbar">
+        <div class="article-reading-meta">
+          <span class="reading-badge">
+            <%- nb_icon('calendar') %>
+            <span><%= date(page.date, theme.date_format || 'YYYY-MM-DD') %></span>
+          </span>
+          <span class="reading-badge" id="reading-time">
+            <%- nb_icon('clock') %>
+            <span>预计阅读 <%= reading_minutes(page.content) %> 分钟</span>
+          </span>
+        </div>
+
+        <div class="toolbar-controls">
+          <button type="button" class="tool-switch" onclick="toggleFontSize()" title="切换正文字号">
+            <%- nb_icon('font') %>
+            <span>字号</span>
+            <span class="font-size-hint" id="font-size-label">中</span>
+          </button>
+
+          <input type="checkbox" id="immersive-toggle" class="immersive-checkbox" />
+          <label for="immersive-toggle" class="tool-switch immersive-toggle-btn" title="进入沉浸阅读模式">
+            <%- nb_icon('immersive') %>
+            <span>沉浸阅读</span>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- Note: article-text enables scripts/image-zoom.js lightbox -->
+    <div class="article-body article-text" data-url="<%= config.url + url_for(page.path) %>">
+      <%- page.content %>
+    </div>
+
+    <!-- Prev / Next Navigation -->
+    <nav class="article-nav" aria-label="相邻文章">
+      <% if (page.prev) { %>
+        <a href="<%= url_for(page.prev.path) %>" class="article-nav-card">
+          <span class="article-nav-dir"><%- nb_icon('arrow-left') %> 上一篇</span>
+          <span class="article-nav-title"><%= page.prev.title %></span>
+        </a>
+      <% } else { %>
+        <div></div>
+      <% } %>
+
+      <% if (page.next) { %>
+        <a href="<%= url_for(page.next.path) %>" class="article-nav-card article-nav-card--next">
+          <span class="article-nav-dir">下一篇 <%- nb_icon('arrow-right') %></span>
+          <span class="article-nav-title"><%= page.next.title %></span>
+        </a>
+      <% } else { %>
+        <div></div>
+      <% } %>
+    </nav>
+  </article>
+
+  <!-- Right Rail: Related & Discovery -->
+  <aside class="article-margin-right">
+    <div class="margin-widget">
+      <div class="margin-widget-head">
+        <%- nb_icon('tag') %>
+        <span>相关文章</span>
+      </div>
+      <div class="margin-widget-body">
+        <ul class="margin-list">
+          <%
+            var currentTags = [];
+            if (page.tags && page.tags.length) {
+              page.tags.each(function(t) { currentTags.push(t.name); });
+            }
+            var currentCats = [];
+            if (page.categories && page.categories.length) {
+              page.categories.each(function(c) { currentCats.push(c.name); });
+            }
+
+            var scored = [];
+            site.posts.each(function(post) {
+              if (post._id === page._id) return;
+              var score = 0;
+              if (post.tags && post.tags.length) {
+                post.tags.each(function(t) {
+                  if (currentTags.indexOf(t.name) !== -1) score += 3;
+                });
+              }
+              if (post.categories && post.categories.length) {
+                post.categories.each(function(c) {
+                  if (currentCats.indexOf(c.name) !== -1) score += 2;
+                });
+              }
+              var daysDiff = Math.abs(new Date(post.date) - new Date(page.date)) / (1000 * 60 * 60 * 24);
+              if (daysDiff < 7) score += 1;
+              scored.push({ post: post, score: score });
+            });
+
+            scored.sort(function(a, b) { return b.score - a.score; });
+            var related = scored.slice(0, 5);
+          %>
+          <% related.forEach(function(item) { %>
+            <li>
+              <a href="<%= url_for(item.post.path) %>"><%= item.post.title %></a>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    </div>
+
+    <div class="margin-widget">
+      <div class="margin-widget-head margin-widget-head--paper">
+        <%- nb_icon('shuffle') %>
+        <span>随便翻翻</span>
+      </div>
+      <div class="margin-widget-body">
+        <ul class="margin-list">
+          <%
+            var allPosts = site.posts.sort('date', -1).toArray();
+            var curIdx = -1;
+            for (var k = 0; k < allPosts.length; k++) {
+              if (allPosts[k]._id === page._id) { curIdx = k; break; }
+            }
+            var nextIdx = allPosts.length ? (curIdx + 1) % allPosts.length : -1;
+            var pickIdx = allPosts.length > 2 ? (curIdx + Math.floor(allPosts.length / 2)) % allPosts.length : -1;
+          %>
+          <% if (nextIdx >= 0 && allPosts[nextIdx]) { %>
+            <li><a href="<%= url_for(allPosts[nextIdx].path) %>"><%= allPosts[nextIdx].title %></a></li>
+          <% } %>
+          <% if (pickIdx >= 0 && pickIdx !== nextIdx && allPosts[pickIdx]) { %>
+            <li><a href="<%= url_for(allPosts[pickIdx].path) %>"><%= allPosts[pickIdx].title %></a></li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <label for="immersive-toggle" class="immersive-exit-label">
+    <%- nb_icon('close') %>
+    <span>退出沉浸</span>
+  </label>
+</div>
+
+<%- partial('_partial/comments') %>

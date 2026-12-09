@@ -1,0 +1,107 @@
+<%
+  var isFiltered = Boolean(page.year);
+  var sourcePosts = isFiltered ? page.posts : site.posts.sort('date', -1);
+
+  var yearGroups = [];
+  var yearMap = {};
+  sourcePosts.each(function(post) {
+    var y = date(post.date, 'YYYY');
+    if (!yearMap[y]) {
+      yearMap[y] = { year: y, posts: [] };
+      yearGroups.push(yearMap[y]);
+    }
+    yearMap[y].posts.push(post);
+  });
+
+  var allYears = [];
+  var allYearMap = {};
+  site.posts.sort('date', -1).each(function(post) {
+    var y = date(post.date, 'YYYY');
+    if (!allYearMap[y]) {
+      allYearMap[y] = { year: y, count: 0 };
+      allYears.push(allYearMap[y]);
+    }
+    allYearMap[y].count++;
+  });
+%>
+
+<section class="page-banner">
+  <div class="page-banner-text">
+    <span class="article-chapter" style="width: fit-content;">
+      <%- nb_icon('archive') %>
+      <span>ARCHIVES // 档案室</span>
+    </span>
+    <h1 class="page-banner-title">
+      <% if (page.year && page.month) { %>
+        <%= page.year %> 年 <%= page.month %> 月归档
+      <% } else if (page.year) { %>
+        <%= page.year %> 年文章归档
+      <% } else { %>
+        全部文章归档
+      <% } %>
+    </h1>
+    <p class="page-banner-sub">
+      <% if (isFiltered) { %>
+        本时间段共收录 <%= sourcePosts.length %> 篇文章（全站共计 <%= site.posts.length %> 篇）
+      <% } else { %>
+        共收录 <%= site.posts.length %> 篇文章 · 横跨 <%= allYears.length %> 个年份 · 按时间倒序排列
+      <% } %>
+    </p>
+  </div>
+  <div class="page-banner-art">
+    <img src="<%= url_for('/images/archive-box-print.jpg') %>" alt="档案盒版画插图" />
+  </div>
+</section>
+
+<!-- Horizontal Year Index Bar -->
+<div class="archive-year-nav" id="archive-year-nav" aria-label="年份索引">
+  <span class="archive-year-nav-label">
+    <%- nb_icon('calendar') %>
+    <span>年份直达</span>
+  </span>
+  <div class="archive-year-chips">
+    <% if (isFiltered) { %>
+      <a href="<%= url_for('/archives/') %>" class="nb-tag">
+        <span>全部年份</span>
+        <span class="nb-tag-count"><%= site.posts.length %></span>
+      </a>
+    <% } %>
+    <% allYears.forEach(function(item) { %>
+      <% if (isFiltered) { %>
+        <a href="<%= url_for('/archives/' + item.year + '/') %>" class="nb-tag nb-tag--counted <%= String(page.year) === String(item.year) ? 'current' : '' %>">
+          <span><%= item.year %></span>
+          <span class="nb-tag-count"><%= item.count %></span>
+        </a>
+      <% } else { %>
+        <a href="#year-<%= item.year %>" class="nb-tag nb-tag--counted">
+          <span><%= item.year %></span>
+          <span class="nb-tag-count"><%= item.count %></span>
+        </a>
+      <% } %>
+    <% }); %>
+  </div>
+</div>
+
+<% yearGroups.forEach(function(group) { %>
+  <section class="archive-year-block" id="year-<%= group.year %>">
+    <header class="archive-year-head">
+      <h2 class="archive-year-num"><%= group.year %></h2>
+      <span class="archive-year-tag"><%= group.posts.length %> 篇</span>
+    </header>
+    <ul class="archive-rows">
+      <% group.posts.forEach(function(post) { %>
+        <li class="archive-row">
+          <a href="<%= url_for(post.path) %>" class="archive-row-link">
+            <time class="archive-row-date" datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'MM-DD') %></time>
+            <span class="archive-row-title"><%= post.title %></span>
+            <% if (post.categories && post.categories.length) { %>
+              <span class="archive-row-cat"><%= post.categories.toArray()[0].name %></span>
+            <% } else { %>
+              <span class="archive-row-cat">未分类</span>
+            <% } %>
+          </a>
+        </li>
+      <% }); %>
+    </ul>
+  </section>
+<% }); %>

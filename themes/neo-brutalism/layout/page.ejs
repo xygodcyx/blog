@@ -1,0 +1,35 @@
+<div class="standalone-sheet">
+  <article class="article-main">
+    <header class="article-header">
+      <div class="article-kicker-row">
+        <span class="article-chapter">
+          <%- nb_icon('about') %>
+          <span>PAGE // 独立页面</span>
+        </span>
+      </div>
+      <h1 class="article-title"><%= page.title %></h1>
+
+      <div class="article-toolbar">
+        <div class="article-reading-meta">
+          <% if (page.date) { %>
+            <span class="reading-badge">
+              <%- nb_icon('calendar') %>
+              <span><%= date(page.date, theme.date_format || 'YYYY-MM-DD') %></span>
+            </span>
+          <% } %>
+        </div>
+        <div class="toolbar-controls">
+          <button type="button" class="tool-switch" onclick="toggleFontSize()" title="切换正文字号">
+            <%- nb_icon('font') %>
+            <span>字号</span>
+            <span class="font-size-hint" id="font-size-label">中</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="article-body article-text">
+      <%- page.content %>
+    </div>
+  </article>
+</div>

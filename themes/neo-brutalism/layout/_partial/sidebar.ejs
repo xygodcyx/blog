@@ -1,0 +1,77 @@
+<aside class="sidebar">
+  <!-- Author ID Card -->
+  <div class="widget">
+    <div class="widget-header widget-header--yellow">
+      <h3 class="widget-title"><%- nb_icon('user') %> 作者档案</h3>
+      <span class="widget-code">ID.01</span>
+    </div>
+    <div class="widget-body">
+      <div class="author-top">
+        <div class="author-avatar-frame">
+          <img
+            src="<%= url_for(theme.avatar || '/images/editor-portrait.jpg') %>"
+            alt="<%= config.author || theme.author %>"
+          />
+        </div>
+        <div>
+          <div class="author-name"><%= config.author || theme.author %></div>
+          <div class="author-handle">@xygodcyx</div>
+        </div>
+      </div>
+      <p class="author-bio"><%= theme.sidebar.bio %></p>
+      <div class="author-stats">
+        <a href="<%= url_for('/archives') %>" class="author-stat">
+          <span class="author-stat-num"><%= site.posts.length %></span>
+          <span class="author-stat-label">文章</span>
+        </a>
+        <div class="author-stat">
+          <span class="author-stat-num"><%= site.categories.length %></span>
+          <span class="author-stat-label">分类</span>
+        </div>
+        <a href="<%= url_for('/tag') %>" class="author-stat">
+          <span class="author-stat-num"><%= site.tags.length %></span>
+          <span class="author-stat-label">标签</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page TOC -->
+  <%- partial('_partial/sidebar-toc') %>
+
+  <!-- Custom Risograph Zine Cat Print Badge -->
+  <div class="widget">
+    <div class="widget-header widget-header--ink">
+      <h3 class="widget-title"><%- nb_icon('register') %> 印社徽章</h3>
+      <span class="widget-code">STAMP</span>
+    </div>
+    <div class="zine-poster-wrap">
+      <div class="zine-poster-frame">
+        <img
+          src="<%= url_for('/images/zine-cat-badge.jpg') %>"
+          alt="印社版画插图：戴毛线帽的猫、书本与芯片"
+          loading="lazy"
+        />
+      </div>
+      <p class="zine-poster-motto"><%= theme.sidebar.badge_text %></p>
+    </div>
+  </div>
+
+  <!-- Categories Ledger -->
+  <div class="widget widget--categories">
+    <div class="widget-header">
+      <h3 class="widget-title"><%- nb_icon('folder') %> 分类目录</h3>
+      <span class="widget-code"><%= site.categories.length %></span>
+    </div>
+    <ul class="widget-ledger">
+      <% site.categories.sort('name').each(function(cat) { %>
+        <li>
+          <a href="<%= url_for(cat.path) %>">
+            <span><%= cat.name %></span>
+            <span class="ledger-count"><%= cat.posts.length %></span>
+          </a>
+        </li>
+      <% }); %>
+    </ul>
+  </div>
+</aside>

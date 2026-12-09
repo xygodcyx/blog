@@ -1,0 +1,60 @@
+  <!-- Footer Colophon -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-cell">
+        <div class="footer-brand-row">
+          <span class="footer-mark" aria-hidden="true">Q</span>
+          <span class="footer-title"><%= theme.title || config.title %></span>
+        </div>
+        <p class="footer-desc"><%= (theme.sidebar && theme.sidebar.bio) || theme.subtitle || '' %></p>
+      </div>
+
+      <div class="footer-cell">
+        <p class="footer-label"><%- nb_icon('list') %> 站内索引</p>
+        <ul class="footer-links">
+          <% for (var label in theme.menu) { %>
+            <li><a href="<%= url_for(theme.menu[label]) %>"><%= label %></a></li>
+          <% } %>
+        </ul>
+      </div>
+
+      <div class="footer-cell">
+        <p class="footer-label"><%- nb_icon('link') %> 外部链接</p>
+        <ul class="footer-links">
+          <% if (config.github_repo) { %>
+            <li><a href="<%= config.github_repo %>" target="_blank" rel="noopener">GitHub Repo</a></li>
+          <% } %>
+          <% if (theme.links) { %>
+            <% for (var linkName in theme.links) { %>
+              <li><a href="<%= theme.links[linkName] %>" target="_blank" rel="noopener"><%= linkName %></a></li>
+            <% } %>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>
+        © <%= new Date().getFullYear() %> <%= config.author || theme.author %> · Powered by Hexo
+      </span>
+
+      <div class="footer-legal">
+        <% if (config.beian) { %>
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener"><%= config.beian %></a>
+        <% } %>
+        <% if (config.gongan) { %>
+          <span class="footer-gongan">
+            <img src="<%= url_for('/images/备案图标.png') %>" alt="公安备案" />
+            <a href="https://beian.mps.gov.cn/#/query/webSearch?code=36110202000708" rel="noreferrer" target="_blank">
+              <%= config.gongan %>
+            </a>
+          </span>
+        <% } %>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<button type="button" class="back-to-top" id="back-to-top" aria-label="回到顶部" title="回到顶部">
+  <%- nb_icon('arrow-up') %>
+</button>

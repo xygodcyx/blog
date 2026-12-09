@@ -1,0 +1,22 @@
+<script src="<%- url_for('/js/nb-main.js') %>"></script>
+<script src="<%- url_for('/js/index-search.js') %>" type="module"></script>
+<% if (theme.math && theme.math.enable) { %>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="<%- url_for('/js/math-katex.js') %>"></script>
+<% } %>
+<% if (is_post() && theme.comment && theme.comment.enable && theme.comment.twikoo && theme.comment.twikoo.env_id) { %>
+  <script src="<%= theme.comment.twikoo.cdn || 'https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist/twikoo.all.min.js' %>"></script>
+  <script>
+    ;(function () {
+      if (typeof twikoo === 'undefined' || !document.getElementById('tcomment')) return
+      twikoo.init({
+        envId: '<%= theme.comment.twikoo.env_id %>',
+        el: '#tcomment',
+        <% if (theme.comment.twikoo.region) { %>region: '<%= theme.comment.twikoo.region %>',<% } %>
+        lang: '<%= theme.comment.twikoo.lang || "zh-CN" %>',
+        path: window.location.pathname,
+      })
+    })()
+  </script>
+<% } %>

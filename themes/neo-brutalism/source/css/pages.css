@@ -1,0 +1,228 @@
+/* ==========================================
+   Archives, Categories, Tags & Standalone Pages
+   ========================================== */
+
+/* Page Banner (with optional Risograph Spot Illustration) */
+.page-banner {
+  background: var(--nb-sheet);
+  border: var(--nb-border);
+  box-shadow: var(--nb-shadow-md);
+  margin-bottom: 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  align-items: stretch;
+}
+
+.page-banner--simple {
+  grid-template-columns: 1fr;
+}
+
+.page-banner-text {
+  padding: 1.6rem 1.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.page-banner-art {
+  border-left: var(--nb-border);
+  background: var(--nb-paper);
+  padding: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-banner-art img {
+  width: 100%;
+  height: 165px;
+  object-fit: contain;
+  background: var(--nb-paper);
+  border: var(--nb-border-thin);
+}
+
+.page-banner-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.18;
+}
+
+.page-banner-sub {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--nb-ink-soft);
+}
+
+/* Yearly Archive Ledger */
+.archive-year-nav {
+  margin-bottom: 1.75rem;
+  padding: 0.8rem 1.15rem;
+  background: var(--nb-sheet);
+  border: var(--nb-border);
+  box-shadow: var(--nb-shadow-sm);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.archive-year-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.22rem 0.6rem;
+  background: var(--nb-ink);
+  color: var(--nb-yellow);
+  flex-shrink: 0;
+}
+
+.archive-year-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.archive-year-block {
+  margin-bottom: 2rem;
+  background: var(--nb-sheet);
+  border: var(--nb-border);
+  box-shadow: var(--nb-shadow-sm);
+  scroll-margin-top: 5.5rem;
+}
+
+.archive-year-head {
+  padding: 0.6rem 1.25rem;
+  background: var(--nb-yellow);
+  border-bottom: var(--nb-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.archive-year-num {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.archive-year-tag {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--nb-ink);
+  color: var(--nb-yellow);
+  padding: 0.16rem 0.55rem;
+}
+
+.archive-rows {
+  list-style: none;
+}
+
+.archive-row {
+  border-bottom: 2px solid var(--nb-ink);
+}
+
+.archive-row:last-child {
+  border-bottom: none;
+}
+
+.archive-row-link {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.82rem 1.25rem;
+  transition: background-color var(--transition-snap), padding-left var(--transition-snap);
+}
+
+.archive-row-link:hover {
+  background: var(--nb-yellow-pale);
+  padding-left: 1.55rem;
+}
+
+.archive-row-date {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--nb-ink-muted);
+}
+
+.archive-row-title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--nb-ink);
+}
+
+.archive-row-cat {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.14rem 0.48rem;
+  background: var(--nb-paper);
+  border: 1.5px solid var(--nb-ink);
+  white-space: nowrap;
+}
+
+/* Switcher Wall for Categories & Tags */
+.taxonomy-panel {
+  margin-top: 2rem;
+  background: var(--nb-sheet);
+  border: var(--nb-border);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.taxonomy-panel--top {
+  margin-top: 0;
+  margin-bottom: 1.75rem;
+}
+
+.taxonomy-panel-head {
+  padding: 0.58rem 1.1rem;
+  background: var(--nb-ink);
+  color: var(--nb-yellow);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.taxonomy-panel-body {
+  padding: 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+/* Standalone Page Sheet (/about, /contact) */
+.standalone-sheet {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+@media (max-width: 760px) {
+  .page-banner {
+    grid-template-columns: 1fr;
+  }
+  .page-banner-art {
+    border-left: none;
+    border-top: var(--nb-border);
+  }
+  .archive-row-link {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+    padding: 0.85rem 1rem;
+  }
+  .archive-row-cat {
+    width: fit-content;
+  }
+}

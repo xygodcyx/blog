@@ -1,0 +1,27 @@
+<!-- Neo-Brutalist Search Modal -->
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="站内文章搜索">
+  <div class="search-modal-content">
+    <div class="search-header">
+      <div class="search-input-wrap">
+        <%- nb_icon('search') %>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="输入关键词搜索标题或正文…"
+          autocomplete="off"
+        />
+      </div>
+      <button type="button" class="search-close" id="close-search" aria-label="关闭搜索">
+        <%- nb_icon('close') %>
+        <span>ESC</span>
+      </button>
+    </div>
+
+    <div class="search-meta-bar">
+      <span id="search-count">索引加载中…</span>
+      <span>↑ / ↓ 选择 · ENTER 打开 · ESC 关闭</span>
+    </div>
+
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>

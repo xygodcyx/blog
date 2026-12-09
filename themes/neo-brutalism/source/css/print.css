@@ -1,0 +1,35 @@
+/* ==========================================
+   Print Stylesheet
+   ========================================== */
+@media print {
+  .press-strip,
+  .nav-bar,
+  .reading-progress,
+  .sidebar,
+  .article-margin-left,
+  .article-margin-right,
+  .article-toolbar,
+  .article-nav,
+  .comments-section,
+  .back-to-top,
+  .search-modal,
+  .copy-btn {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .article-main,
+  .masthead,
+  .site-footer {
+    box-shadow: none !important;
+    border-width: 1.5px !important;
+  }
+
+  .article-layout {
+    display: block !important;
+  }
+}

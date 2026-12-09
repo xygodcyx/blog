@@ -1,0 +1,104 @@
+<%
+  var currentPath = page.path || '';
+  var isHome = is_home();
+  var menuIcons = {
+    '/': 'home',
+    '/archives': 'archive',
+    '/tag': 'tag',
+    '/about': 'about',
+    '/contact': 'contact'
+  };
+%>
+
+<!-- Top Ink Utility Strip -->
+<div class="press-strip">
+  <div class="press-strip-inner">
+    <div class="press-strip-left">
+      <span><%= (theme.title || config.title).toUpperCase() %> // 个人日志</span>
+      <span class="press-strip-sep">/</span>
+      <span>收录 <%= site.posts.length %> 篇 · <%= site.categories.length %> 分类 · <%= site.tags.length %> 标签</span>
+    </div>
+    <div class="press-strip-right">
+      <span><%= date(Date.now(), 'YYYY-MM-DD') %></span>
+      <span class="ink-swatches" aria-hidden="true" title="Riso Ink Registration">
+        <i class="ink-swatch ink-swatch--yellow"></i>
+        <i class="ink-swatch ink-swatch--red"></i>
+        <i class="ink-swatch ink-swatch--blue"></i>
+        <i class="ink-swatch ink-swatch--paper"></i>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Masthead -->
+<div class="site-shell">
+  <header class="masthead <%= isHome ? '' : 'masthead--compact' %>">
+    <div class="masthead-brand">
+      <% if (isHome) { %>
+        <div class="masthead-kicker">
+          <%- nb_icon('register') %>
+          <span>NO.<%= pad_index(site.posts.length) %> · INDEPENDENT NOTEBOOK</span>
+        </div>
+      <% } %>
+      <h1 class="site-title">
+        <a href="<%= url_for('/') %>"><%= theme.title || config.title %></a>
+      </h1>
+      <div class="masthead-subrow">
+        <span class="site-subtitle"><%= theme.subtitle || config.subtitle %></span>
+        <% if (theme.tagline) { %>
+          <span class="site-tagline"><%= theme.tagline %></span>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (isHome) { %>
+      <div class="masthead-art">
+        <div class="masthead-art-frame">
+          <img
+            src="<%= url_for('/images/masthead-zine.jpg') %>"
+            alt="工作台版画插图：显示器、面包板、手柄与笔记本"
+          />
+        </div>
+        <div class="masthead-art-caption">
+          <span>FIG.01 // WORKBENCH PRINT</span>
+          <span>RISO 4-INK</span>
+        </div>
+      </div>
+    <% } %>
+  </header>
+
+  <!-- Sticky Ledger Nav -->
+  <nav class="nav-bar" aria-label="主导航">
+    <ul class="nav-list">
+      <% for (var label in theme.menu) { %>
+        <%
+          var target = theme.menu[label];
+          var menuUrl = url_for(target);
+          var cleanTarget = target.replace(/^\/|\/$/g, '');
+          var isActive = false;
+          if (target === '/' && isHome) {
+            isActive = true;
+          } else if (target === '/tag' && (currentPath.indexOf('tag/') === 0 || currentPath.indexOf('tags/') === 0)) {
+            isActive = true;
+          } else if (target !== '/' && cleanTarget && currentPath.indexOf(cleanTarget) === 0) {
+            isActive = true;
+          }
+          var iconName = menuIcons[target] || 'list';
+        %>
+        <li>
+          <a class="nav-link <%= isActive ? 'current' : '' %>" href="<%= menuUrl %>">
+            <%- nb_icon(iconName) %>
+            <span><%= label %></span>
+          </a>
+        </li>
+      <% } %>
+    </ul>
+
+    <div class="nav-context-slot" id="nav-context-slot" aria-hidden="true"></div>
+
+    <button type="button" class="nav-search-btn open-search" title="站内搜索 (Ctrl+K / Cmd+K)">
+      <%- nb_icon('search') %>
+      <span>搜索</span>
+      <kbd class="nav-kbd">⌘K</kbd>
+    </button>
+  </nav>

@@ -1,0 +1,240 @@
+/* ==========================================
+   Neo-Brutalist Code Highlighting (High-Contrast Ink Plate)
+   Flex layout keeps line numbers & code pixel-aligned
+   ========================================== */
+
+.article-body figure.highlight,
+.featured-body figure.highlight {
+  margin: 1.55em 0;
+  border: var(--nb-border);
+  box-shadow: var(--nb-shadow-sm);
+  background: #141414;
+  color: #F4F1EA;
+  position: relative;
+  overflow: hidden;
+  padding-top: 34px;
+}
+
+/* Terminal / Print Header Bar */
+.article-body figure.highlight::before,
+.featured-body figure.highlight::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 34px;
+  padding: 0 4.5rem 0 0.9rem;
+  display: flex;
+  align-items: center;
+  background: var(--nb-ink);
+  border-bottom: 2px solid #353535;
+  color: var(--nb-yellow);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.article-body figure.highlight table,
+.article-body figure.highlight tbody,
+.article-body figure.highlight tr,
+.featured-body figure.highlight table,
+.featured-body figure.highlight tbody,
+.featured-body figure.highlight tr {
+  display: flex;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.article-body figure.highlight td,
+.featured-body figure.highlight td {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+/* Line Number Gutter */
+.article-body figure.highlight td.gutter,
+.featured-body figure.highlight td.gutter {
+  flex-shrink: 0;
+  background: #1E1E1E;
+  border-right: 2px solid #353535;
+  user-select: none;
+}
+
+.article-body figure.highlight td.gutter pre,
+.featured-body figure.highlight td.gutter pre {
+  margin: 0;
+  padding: 0.95rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: #7D7A72;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Code Body */
+.article-body figure.highlight td.code,
+.featured-body figure.highlight td.code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.article-body figure.highlight td.code pre,
+.featured-body figure.highlight td.code pre {
+  margin: 0;
+  padding: 0.95rem 1.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: #F4F1EA;
+  white-space: pre;
+}
+
+.article-body figure.highlight td.code code,
+.featured-body figure.highlight td.code code {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+/* Standalone <pre> (non-highlight) */
+.article-body > pre {
+  margin: 1.4em 0;
+  padding: 1rem 1.15rem;
+  background: #141414;
+  color: #F4F1EA;
+  border: var(--nb-border);
+  box-shadow: var(--nb-shadow-sm);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* Inline Code Chips */
+.article-body :not(pre) > code,
+.featured-body :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  font-weight: 700;
+  padding: 0.12em 0.38em;
+  background: var(--nb-cream-muted);
+  color: #C9260C;
+  border: 1.5px solid var(--nb-ink);
+  word-break: break-word;
+}
+
+/* Copy Button */
+.copy-btn {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 26px;
+  padding: 0 0.6rem;
+  background: var(--nb-yellow);
+  color: var(--nb-ink);
+  border: 2px solid var(--nb-ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--transition-snap), color var(--transition-snap);
+}
+
+.copy-btn:hover {
+  background: var(--nb-white);
+}
+
+.copy-btn.copied {
+  background: var(--nb-green);
+  color: var(--nb-ink);
+}
+
+/* Crisp High-Contrast Print-Ink Syntax Tokens */
+.hljs-comment,
+.hljs-quote {
+  color: #938E84;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-type {
+  color: #FF6E57;
+  font-weight: 700;
+}
+
+.hljs-string,
+.hljs-addition {
+  color: #C7F858;
+}
+
+.hljs-number,
+.hljs-literal {
+  color: #FFE600;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-name,
+.hljs-function .hljs-title {
+  color: #7DB2FF;
+  font-weight: 700;
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-built_in,
+.hljs-builtin-name {
+  color: #FFD166;
+}
+
+.hljs-variable,
+.hljs-template-variable,
+.hljs-params {
+  color: #F4F1EA;
+}
+
+.hljs-regexp,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-meta {
+  color: #FF9F68;
+}
+
+.hljs-tag,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: #7DB2FF;
+}
+
+.hljs-deletion {
+  color: #FF6E57;
+  background: rgba(255, 59, 29, 0.16);
+}
+
+@media (max-width: 640px) {
+  .article-body figure.highlight td.gutter pre,
+  .article-body figure.highlight td.code pre {
+    font-size: 0.76rem;
+    padding: 0.75rem 0.65rem;
+  }
+}

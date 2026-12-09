@@ -1,0 +1,49 @@
+/* ==========================================
+   KaTeX Math Display & Strict Isolation
+   ========================================== */
+
+.katex-display {
+  display: block;
+  margin: 1.5em 0;
+  padding: 1.05rem 0.9rem;
+  background: var(--nb-paper);
+  border: var(--nb-border-thin);
+  border-left: 6px solid var(--nb-blue);
+  box-shadow: var(--nb-shadow-xs);
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}
+
+.katex-display > .katex {
+  font-size: 1.08rem;
+}
+
+.katex {
+  font-size: 1.04em;
+}
+
+/* Isolate KaTeX internals from theme table/list rules */
+.article-body .katex table,
+.article-body .katex-display table {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  display: inline-table !important;
+}
+
+.article-body .katex td,
+.article-body .katex th {
+  border: none !important;
+  background: none !important;
+  padding: 0 !important;
+}
+
+.article-body .katex .mtd {
+  padding: 0 0.3em !important;
+}

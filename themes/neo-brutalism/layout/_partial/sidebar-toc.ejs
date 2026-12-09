@@ -1,0 +1,20 @@
+<% var posts = page.posts ? page.posts.toArray() : []; %>
+<% var startIdx = (page.current === 1 && is_home()) ? 1 : 0; %>
+<% if (posts.length > startIdx) { %>
+  <div class="widget sidebar-toc">
+    <div class="widget-header">
+      <h3 class="widget-title"><%- nb_icon('list') %> 本页目录</h3>
+      <span class="widget-code">P.<%= pad_index(page.current || 1) %></span>
+    </div>
+    <ul class="widget-ledger">
+      <% for (var i = startIdx; i < posts.length; i++) { %>
+        <li>
+          <a href="<%= url_for(posts[i].path) %>">
+            <span><%= posts[i].title %></span>
+            <span class="ledger-count"><%= pad_index(i - startIdx + 1) %></span>
+          </a>
+        </li>
+      <% } %>
+    </ul>
+  </div>
+<% } %>
