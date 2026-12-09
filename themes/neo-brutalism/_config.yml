@@ -47,6 +47,8 @@ comment:
     env_id: 'https://tkserver.quhou.top' # 填入你的 Twikoo 后端地址，例如 https://your-twikoo.vercel.app 或 CloudBase envId
     region: '' # 仅腾讯云 CloudBase 需要，如 ap-shanghai；Vercel / 自托管留空
     lang: zh-CN
+    all_optional: true # 全部输入框（昵称/邮箱/网址）改为选填
+    anonymous_nick: '匿名用户' # 昵称未填时使用的默认展示名
     cdn: https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist/twikoo.all.min.js
 
 # 数学公式

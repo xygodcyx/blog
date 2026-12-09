@@ -6,16 +6,74 @@
   <script src="<%- url_for('/js/math-katex.js') %>"></script>
 <% } %>
 <% if (is_post() && theme.comment && theme.comment.enable && theme.comment.twikoo && theme.comment.twikoo.env_id) { %>
-  <script src="<%= theme.comment.twikoo.cdn || 'https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist/twikoo.all.min.js' %>"></script>
+  <%
+    var tkCfg = theme.comment.twikoo;
+    var tkAllOptional = tkCfg.all_optional !== false;
+    var tkAnonymousNick = tkCfg.anonymous_nick || '匿名用户';
+  %>
+  <% if (tkAllOptional) { %>
+  <script>
+    // Ensure Twikoo treats nick/mail/link as optional on client even before server REQUIRED_FIELDS is updated
+    ;(function () {
+      if (typeof window.fetch !== 'function') return
+      var targetEnv = <%- JSON.stringify(String(tkCfg.env_id || '').trim()) %>
+      var origFetch = window.fetch
+      window.fetch = function (input, init) {
+        var reqUrl = typeof input === 'string' ? input : (input && input.url) || ''
+        var reqBody = init && typeof init.body === 'string' ? init.body : ''
+        if (reqUrl === targetEnv && reqBody.indexOf('"GET_CONFIG"') !== -1) {
+          return origFetch.apply(this, arguments).then(function (res) {
+            if (!res.ok) return res
+            return res.clone().text().then(function (txt) {
+              try {
+                var data = JSON.parse(txt)
+                if (data && typeof data === 'object') {
+                  data.config = Object.assign({}, data.config, { REQUIRED_FIELDS: 'none' })
+                  var headers = new Headers(res.headers)
+                  headers.delete('content-length')
+                  return new Response(JSON.stringify(data), {
+                    status: res.status,
+                    statusText: res.statusText,
+                    headers: headers,
+                  })
+                }
+              } catch (e) {}
+              return res
+            })
+          })
+        }
+        return origFetch.apply(this, arguments)
+      }
+    })()
+  </script>
+  <% } %>
+  <script src="<%= tkCfg.cdn || 'https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist/twikoo.all.min.js' %>"></script>
   <script>
     ;(function () {
       if (typeof twikoo === 'undefined' || !document.getElementById('tcomment')) return
+      var anonymousNick = <%- JSON.stringify(tkAnonymousNick) %>
       twikoo.init({
-        envId: '<%= theme.comment.twikoo.env_id %>',
+        envId: <%- JSON.stringify(String(tkCfg.env_id || '').trim()) %>,
         el: '#tcomment',
-        <% if (theme.comment.twikoo.region) { %>region: '<%= theme.comment.twikoo.region %>',<% } %>
-        lang: '<%= theme.comment.twikoo.lang || "zh-CN" %>',
+        <% if (tkCfg.region) { %>region: <%- JSON.stringify(String(tkCfg.region).trim()) %>,<% } %>
+        lang: <%- JSON.stringify(tkCfg.lang || 'zh-CN') %>,
         path: window.location.pathname,
+        onSubmit: function (comment) {
+          if (comment && (!comment.nick || !String(comment.nick).trim())) {
+            comment.nick = anonymousNick
+          }
+        },
+        onCommentLoaded: function () {
+          var container = document.getElementById('tcomment')
+          if (!container) return
+          container.querySelectorAll('.tk-nick').forEach(function (el) {
+            var target = el.querySelector('strong') || el
+            var txt = (target.textContent || '').trim()
+            if (!txt || txt === '匿名') {
+              target.textContent = anonymousNick
+            }
+          })
+        },
       })
     })()
   </script>
