@@ -11,70 +11,145 @@
     var tkAllOptional = tkCfg.all_optional !== false;
     var tkAnonymousNick = tkCfg.anonymous_nick || '匿名用户';
   %>
-  <% if (tkAllOptional) { %>
   <script>
-    // Ensure Twikoo treats nick/mail/link as optional on client even before server REQUIRED_FIELDS is updated
     ;(function () {
       if (typeof window.fetch !== 'function') return
       var targetEnv = <%- JSON.stringify(String(tkCfg.env_id || '').trim()) %>
+      var allOptional = <%- JSON.stringify(Boolean(tkAllOptional)) %>
+      var normUrl = function (u) {
+        return String(u || '').trim().replace(/\/+$/, '')
+      }
+      var targetNorm = normUrl(targetEnv)
+      if (!targetNorm) return
+
+      function setCommentOnlineState(online, statusCode) {
+        var wrap = document.getElementById('comments-wrap')
+        var badge = document.getElementById('comments-status-badge')
+        var banner = document.getElementById('comments-offline-banner')
+        if (badge) {
+          badge.textContent = online ? 'LIVE' : 'OFFLINE'
+          badge.style.color = online ? 'var(--nb-yellow)' : 'var(--nb-red)'
+        }
+        if (wrap) {
+          wrap.classList.toggle('is-offline', !online)
+        }
+        if (!online && wrap) {
+          if (!banner) {
+            banner = document.createElement('div')
+            banner.id = 'comments-offline-banner'
+            banner.className = 'comments-offline-banner'
+            banner.innerHTML =
+              '<div class="comments-offline-text">' +
+              '<strong>评论服务暂不可用</strong>' +
+              '<span id="comments-offline-detail"></span>' +
+              '</div>' +
+              '<button type="button" class="nb-btn comments-retry-btn" id="comments-retry-btn">重试</button>'
+            wrap.insertBefore(banner, wrap.firstChild)
+            var retryBtn = document.getElementById('comments-retry-btn')
+            if (retryBtn) {
+              retryBtn.addEventListener('click', function () {
+                if (typeof window.__nbInitTwikoo === 'function') {
+                  window.__nbInitTwikoo()
+                }
+              })
+            }
+          }
+          var detail = document.getElementById('comments-offline-detail')
+          if (detail) {
+            detail.textContent = statusCode
+              ? '后端返回异常状态 (' + statusCode + ')，请检查评论服务运行状态。'
+              : '无法连接评论后端（服务未启动 / 502 网关异常，或跨域未放行）。'
+          }
+          banner.hidden = false
+        } else if (banner) {
+          banner.hidden = true
+        }
+      }
+
       var origFetch = window.fetch
       window.fetch = function (input, init) {
         var reqUrl = typeof input === 'string' ? input : (input && input.url) || ''
-        var reqBody = init && typeof init.body === 'string' ? init.body : ''
-        if (reqUrl === targetEnv && reqBody.indexOf('"GET_CONFIG"') !== -1) {
-          return origFetch.apply(this, arguments).then(function (res) {
-            if (!res.ok) return res
-            return res.clone().text().then(function (txt) {
-              try {
-                var data = JSON.parse(txt)
-                if (data && typeof data === 'object') {
-                  data.config = Object.assign({}, data.config, { REQUIRED_FIELDS: 'none' })
-                  var headers = new Headers(res.headers)
-                  headers.delete('content-length')
-                  return new Response(JSON.stringify(data), {
-                    status: res.status,
-                    statusText: res.statusText,
-                    headers: headers,
-                  })
-                }
-              } catch (e) {}
-              return res
-            })
-          })
+        if (normUrl(reqUrl) !== targetNorm) {
+          return origFetch.apply(this, arguments)
         }
-        return origFetch.apply(this, arguments)
+        var reqBody = init && typeof init.body === 'string' ? init.body : ''
+        return origFetch
+          .apply(this, arguments)
+          .then(function (res) {
+            if (res.status >= 500) {
+              setCommentOnlineState(false, res.status)
+              return res
+            }
+            setCommentOnlineState(true)
+            if (allOptional && res.ok && reqBody.indexOf('"GET_CONFIG"') !== -1) {
+              return res
+                .clone()
+                .text()
+                .then(function (txt) {
+                  try {
+                    var data = JSON.parse(txt)
+                    if (data && typeof data === 'object') {
+                      data.config = Object.assign({}, data.config, {
+                        REQUIRED_FIELDS: 'none',
+                      })
+                      var headers = new Headers(res.headers)
+                      headers.delete('content-length')
+                      return new Response(JSON.stringify(data), {
+                        status: res.status,
+                        statusText: res.statusText,
+                        headers: headers,
+                      })
+                    }
+                  } catch (e) {}
+                  return res
+                })
+            }
+            return res
+          })
+          .catch(function (err) {
+            setCommentOnlineState(false)
+            throw err
+          })
       }
     })()
   </script>
-  <% } %>
   <script src="<%= tkCfg.cdn || 'https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist/twikoo.all.min.js' %>"></script>
   <script>
     ;(function () {
-      if (typeof twikoo === 'undefined' || !document.getElementById('tcomment')) return
       var anonymousNick = <%- JSON.stringify(tkAnonymousNick) %>
-      twikoo.init({
-        envId: <%- JSON.stringify(String(tkCfg.env_id || '').trim()) %>,
-        el: '#tcomment',
-        <% if (tkCfg.region) { %>region: <%- JSON.stringify(String(tkCfg.region).trim()) %>,<% } %>
-        lang: <%- JSON.stringify(tkCfg.lang || 'zh-CN') %>,
-        path: window.location.pathname,
-        onSubmit: function (comment) {
-          if (comment && (!comment.nick || !String(comment.nick).trim())) {
-            comment.nick = anonymousNick
-          }
-        },
-        onCommentLoaded: function () {
-          var container = document.getElementById('tcomment')
-          if (!container) return
-          container.querySelectorAll('.tk-nick').forEach(function (el) {
-            var target = el.querySelector('strong') || el
-            var txt = (target.textContent || '').trim()
-            if (!txt || txt === '匿名') {
-              target.textContent = anonymousNick
+      function initTwikoo() {
+        var el = document.getElementById('tcomment')
+        if (typeof twikoo === 'undefined' || !el) return
+        var banner = document.getElementById('comments-offline-banner')
+        if (banner) banner.hidden = true
+        var wrap = document.getElementById('comments-wrap')
+        if (wrap) wrap.classList.remove('is-offline')
+        twikoo.init({
+          envId: <%- JSON.stringify(String(tkCfg.env_id || '').trim()) %>,
+          el: '#tcomment',
+          <% if (tkCfg.region) { %>region: <%- JSON.stringify(String(tkCfg.region).trim()) %>,<% } %>
+          lang: <%- JSON.stringify(tkCfg.lang || 'zh-CN') %>,
+          path: window.location.pathname,
+          onSubmit: function (comment) {
+            if (comment && (!comment.nick || !String(comment.nick).trim())) {
+              comment.nick = anonymousNick
             }
-          })
-        },
-      })
+          },
+          onCommentLoaded: function () {
+            var container = document.getElementById('tcomment')
+            if (!container) return
+            container.querySelectorAll('.tk-nick').forEach(function (el) {
+              var target = el.querySelector('strong') || el
+              var txt = (target.textContent || '').trim()
+              if (!txt || txt === '匿名') {
+                target.textContent = anonymousNick
+              }
+            })
+          },
+        })
+      }
+      window.__nbInitTwikoo = initTwikoo
+      initTwikoo()
     })()
   </script>
 <% } %>

@@ -345,6 +345,54 @@
 }
 
 /* Error / Empty states */
+.comments-offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.05rem;
+  background: var(--nb-red-pale);
+  color: var(--nb-ink);
+  border: var(--nb-border-thin);
+  border-left: 6px solid var(--nb-red);
+  box-shadow: var(--nb-shadow-xs);
+}
+
+.comments-offline-banner[hidden] {
+  display: none !important;
+}
+
+.comments-offline-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.comments-offline-text strong {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: 0.95rem;
+}
+
+.comments-offline-text span {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--nb-ink-soft);
+}
+
+.comments-retry-btn {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.82rem;
+}
+
+.comments-wrap.is-offline #tcomment,
+.comments-wrap.is-offline .twikoo .tk-error {
+  display: none !important;
+}
+
 .twikoo .tk-error {
   background: var(--nb-red-pale) !important;
   color: var(--nb-ink) !important;

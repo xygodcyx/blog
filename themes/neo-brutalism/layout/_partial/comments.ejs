@@ -9,12 +9,12 @@
         <%- nb_icon('comment') %>
         <span>读者留言 // TWIKOO</span>
       </h3>
-      <span class="widget-code" style="color: var(--nb-yellow);">
+      <span class="widget-code" id="comments-status-badge" style="color: var(--nb-yellow);">
         <%= hasEnvId ? 'LIVE' : 'READY' %>
       </span>
     </div>
 
-    <div class="comments-wrap">
+    <div class="comments-wrap" id="comments-wrap">
       <% if (!hasEnvId) { %>
         <div class="comments-setup-banner">
           <strong>[Twikoo 评论组件已接入 — 等待绑定后端地址]</strong><br />
