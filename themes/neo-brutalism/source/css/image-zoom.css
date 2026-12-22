@@ -5,19 +5,20 @@
 .image-zoom-overlay {
   position: fixed;
   inset: 0;
-  z-index: 400;
-  background: rgba(17, 17, 17, 0.9);
+  z-index: 1000;
+  background: rgba(17, 17, 17, 0.92);
   display: none;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 3.5rem 1.5rem 5.5rem;
+  overflow: hidden;
+  padding: 4.25rem 4.75rem 7rem;
 }
 
 .image-zoom-overlay.active {
   display: flex;
 }
 
+/* Shared HUD Button Styling */
 .image-zoom-close,
 .zoom-rotate-btn,
 .zoom-scale-btn,
@@ -34,6 +35,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  user-select: none;
+  transition:
+    background-color 0.1s ease,
+    color 0.1s ease,
+    transform 0.08s ease,
+    box-shadow 0.08s ease;
 }
 
 .image-zoom-close:hover,
@@ -46,80 +53,153 @@
   color: var(--nb-white);
 }
 
+.image-zoom-close:active,
+.zoom-rotate-btn:active,
+.zoom-scale-btn:active,
+.zoom-reset-btn:active,
+.zoom-nav-btn:active:not(:disabled),
+.zoom-locate-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* Top-Right Close Button */
 .image-zoom-close {
   position: fixed;
   top: 1rem;
   right: 1rem;
-  width: 42px;
-  height: 42px;
-  font-size: 1.5rem;
-  z-index: 410;
+  width: 40px;
+  height: 40px;
+  z-index: 1035;
 }
 
+/* Top-Left Action Bar Groups */
 .zoom-rotate-buttons,
 .zoom-scale-buttons,
 .zoom-reset-buttons {
   position: fixed;
   top: 1rem;
   display: flex;
+  align-items: center;
   gap: 0.4rem;
-  z-index: 410;
+  z-index: 1035;
 }
 
-.zoom-rotate-buttons { left: 1rem; }
-.zoom-scale-buttons { left: 7.2rem; }
-.zoom-reset-buttons { left: 13.4rem; }
+.zoom-rotate-buttons {
+  left: 1rem;
+}
+
+.zoom-scale-buttons {
+  left: 6.75rem;
+}
+
+.zoom-reset-buttons {
+  left: 12.5rem;
+}
 
 .zoom-rotate-btn,
 .zoom-scale-btn,
 .zoom-reset-btn {
   width: 38px;
   height: 38px;
-  font-size: 1.1rem;
+  padding: 0;
 }
 
+.zoom-locate-btn {
+  height: 38px;
+  padding: 0 0.75rem;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+/* Top-Center Image Counter */
 .image-counter {
   position: fixed;
-  top: 1.15rem;
+  top: 1.1rem;
   left: 50%;
   transform: translateX(-50%);
   padding: 0.3rem 0.75rem;
   background: var(--nb-sheet);
   color: var(--nb-ink);
   border: var(--nb-border-thin);
+  box-shadow: var(--nb-shadow-xs);
   font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 700;
-  z-index: 410;
+  z-index: 1035;
+  pointer-events: none;
 }
 
+/* Main Image Stage */
 .zoom-main-container {
   position: relative;
-  max-width: 88vw;
-  max-height: 70vh;
+  z-index: 1005;
+  width: 100%;
+  height: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.85rem;
+  justify-content: center;
+  pointer-events: none;
 }
 
 .zoomed-image {
-  max-width: 86vw;
-  max-height: 64vh;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(88vw, calc(100vw - 8.5rem));
+  max-height: calc(100vh - 11.5rem);
+  object-fit: contain;
+  flex-shrink: 0;
   border: 3px solid var(--nb-yellow);
   background: var(--nb-white);
-  transition: transform 0.12s ease;
+  box-shadow: 6px 6px 0 var(--nb-ink);
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: center center;
+  transition: transform 0.14s ease, opacity 0.15s ease;
+  pointer-events: auto;
+  cursor: grab;
 }
 
-.zoom-locate-btn {
-  padding: 0.35rem 0.85rem;
-  gap: 0.4rem;
-  font-size: 0.8rem;
+.zoomed-image.is-dragging {
+  transition: none;
+  cursor: grabbing;
 }
 
+.image-zoom-overlay.single-image {
+  padding-bottom: 3rem;
+}
+
+.image-zoom-overlay.single-image .zoomed-image {
+  max-height: calc(100vh - 7.5rem);
+}
+
+/* Loading Spinner */
+.image-zoom-loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(244, 241, 234, 0.25);
+  border-top-color: var(--nb-yellow);
+  z-index: 1015;
+  animation: nbZoomSpin 0.7s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes nbZoomSpin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Image Caption */
 .image-caption {
   position: fixed;
-  bottom: 4.4rem;
+  bottom: 4.9rem;
   left: 50%;
   transform: translateX(-50%);
   padding: 0.25rem 0.75rem;
@@ -128,54 +208,107 @@
   border: 2px solid var(--nb-paper);
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  max-width: 80vw;
+  max-width: min(82vw, 720px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-align: center;
+  z-index: 1020;
+  pointer-events: none;
 }
 
+.image-caption:empty {
+  display: none;
+}
+
+.image-zoom-overlay.single-image .image-caption {
+  bottom: 1.1rem;
+}
+
+/* Left / Right Navigation Buttons */
 .zoom-nav-btn {
   position: fixed;
   top: 50%;
   transform: translateY(-50%);
   width: 44px;
   height: 56px;
-  font-size: 1.3rem;
-  z-index: 410;
+  z-index: 1030;
 }
 
-.zoom-nav-btn.prev { left: 1rem; }
-.zoom-nav-btn.next { right: 1rem; }
+.zoom-nav-btn:active:not(:disabled) {
+  transform: translateY(-50%) translate(2px, 2px);
+}
+
+.zoom-nav-btn.prev {
+  left: 1rem;
+}
+
+.zoom-nav-btn.next {
+  right: 1rem;
+}
+
 .zoom-nav-btn:disabled {
   opacity: 0.3;
   cursor: not-allowed;
 }
 
+.image-zoom-overlay.single-image .zoom-nav-btn {
+  display: none;
+}
+
+/* Bottom Thumbnail Strip */
 .thumbnail-nav {
   position: fixed;
   bottom: 0.75rem;
   left: 50%;
   transform: translateX(-50%);
   max-width: 88vw;
+  max-height: 64px;
+  padding: 0.3rem 0.45rem;
+  background: rgba(17, 17, 17, 0.86);
+  border: 2px solid rgba(244, 241, 234, 0.32);
   overflow-x: auto;
-  z-index: 410;
+  overflow-y: hidden;
+  z-index: 1025;
+}
+
+.thumbnail-nav.is-single {
+  display: none;
 }
 
 .thumbnail-container {
   display: flex;
+  align-items: center;
   gap: 0.45rem;
 }
 
+.thumbnail,
 .thumbnail-item {
   width: 48px;
   height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  max-width: 48px;
+  max-height: 48px;
+  object-fit: cover;
   border: 2px solid var(--nb-paper);
+  background: var(--nb-ink);
   cursor: pointer;
   overflow: hidden;
-  flex-shrink: 0;
+  flex: 0 0 48px;
   opacity: 0.6;
+  transition: opacity 0.12s ease, border-color 0.12s ease;
 }
 
+.thumbnail:hover,
+.thumbnail-item:hover {
+  opacity: 0.92;
+}
+
+.thumbnail.active,
 .thumbnail-item.active {
   border-color: var(--nb-yellow);
+  border-width: 3px;
   opacity: 1;
 }
 
@@ -185,18 +318,21 @@
   object-fit: cover;
 }
 
+/* Scale & Rotation Toast Indicator */
 .zoom-scale-indicator {
   position: fixed;
-  bottom: 7rem;
+  top: 4rem;
   left: 50%;
   transform: translateX(-50%);
-  padding: 0.25rem 0.65rem;
+  padding: 0.25rem 0.7rem;
   background: var(--nb-yellow);
   color: var(--nb-ink);
   border: 2px solid var(--nb-ink);
+  box-shadow: var(--nb-shadow-xs);
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 700;
+  z-index: 1040;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s ease;
@@ -204,4 +340,91 @@
 
 .zoom-scale-indicator.show {
   opacity: 1;
+}
+
+/* Mobile & Narrow Viewport Adaptation */
+@media (max-width: 820px) {
+  .image-zoom-overlay {
+    padding: 4.5rem 0.75rem 5.5rem;
+  }
+
+  .zoom-rotate-buttons,
+  .zoom-scale-buttons,
+  .zoom-reset-buttons {
+    top: 0.75rem;
+    gap: 0.3rem;
+  }
+
+  .zoom-rotate-buttons {
+    left: 0.75rem;
+  }
+
+  .zoom-scale-buttons {
+    left: 5.75rem;
+  }
+
+  .zoom-reset-buttons {
+    left: 10.75rem;
+  }
+
+  .zoom-rotate-btn,
+  .zoom-scale-btn,
+  .zoom-reset-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .zoom-locate-btn {
+    height: 34px;
+    padding: 0 0.5rem;
+    font-size: 0.74rem;
+  }
+
+  .image-zoom-close {
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 34px;
+    height: 34px;
+  }
+
+  .image-counter {
+    top: 3.35rem;
+    left: 0.75rem;
+    transform: none;
+    font-size: 0.72rem;
+    padding: 0.18rem 0.55rem;
+  }
+
+  .zoom-scale-indicator {
+    top: 3.35rem;
+  }
+
+  .zoomed-image {
+    max-width: 94vw;
+    max-height: calc(100vh - 11rem);
+  }
+
+  .zoom-nav-btn {
+    width: 36px;
+    height: 46px;
+  }
+
+  .zoom-nav-btn.prev {
+    left: 0.5rem;
+  }
+
+  .zoom-nav-btn.next {
+    right: 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .zoom-locate-btn span {
+    display: none;
+  }
+
+  .zoom-locate-btn {
+    width: 34px;
+    padding: 0;
+  }
 }

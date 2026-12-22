@@ -65,6 +65,8 @@
         localStorage.setItem('nb-immersive-mode', String(this.checked))
       })
       document.addEventListener('keydown', function (e) {
+        const zoomOverlay = document.getElementById('imageZoomOverlay')
+        if (zoomOverlay && zoomOverlay.classList.contains('active')) return
         if (e.key === 'Escape' && immersiveCheckbox.checked) {
           immersiveCheckbox.checked = false
           localStorage.setItem('nb-immersive-mode', 'false')

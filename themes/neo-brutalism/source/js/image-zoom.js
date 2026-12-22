@@ -1,201 +1,206 @@
-// source/js/image-zoom.js
+// themes/neo-brutalism/source/js/image-zoom.js
 
 ;(function () {
-  // 等待 DOM 加载完成
   if (document.readyState === 'loading') {
-    document.addEventListener(
-      'DOMContentLoaded',
-      initImageZoom,
-    )
+    document.addEventListener('DOMContentLoaded', initImageZoom)
   } else {
     initImageZoom()
   }
 
   function initImageZoom() {
-    const overlay = document.getElementById(
-      'imageZoomOverlay',
-    )
+    const overlay = document.getElementById('imageZoomOverlay')
     const zoomedImg = document.getElementById('zoomedImage')
-    const closeBtn = document.getElementById(
-      'imageZoomClose',
-    )
-    const loading = document.getElementById(
-      'imageZoomLoading',
-    )
+    const closeBtn = document.getElementById('imageZoomClose')
+    const loading = document.getElementById('imageZoomLoading')
     const prevBtn = document.getElementById('prevImage')
     const nextBtn = document.getElementById('nextImage')
     const counter = document.getElementById('imageCounter')
     const caption = document.getElementById('imageCaption')
-    const thumbnailContainer = document.getElementById(
-      'thumbnailContainer',
-    )
+    const thumbnailNav =
+      document.getElementById('thumbnailNav') ||
+      document.querySelector('.thumbnail-nav')
+    const thumbnailContainer = document.getElementById('thumbnailContainer')
 
-    const rotateLeftBtn =
-      document.getElementById('rotateLeftBtn')
-    const rotateRightBtn = document.getElementById(
-      'rotateRightBtn',
-    )
-
+    const rotateLeftBtn = document.getElementById('rotateLeftBtn')
+    const rotateRightBtn = document.getElementById('rotateRightBtn')
     const zoomInBtn = document.getElementById('zoomInBtn')
     const zoomOutBtn = document.getElementById('zoomOutBtn')
+    const zoomResetBtn = document.getElementById('zoomResetBtn')
+    const locateBtn = document.getElementById('locateImageBtn')
 
-    const zoomResetBtn =
-      document.getElementById('zoomResetBtn')
+    if (!overlay || !zoomedImg) return
 
-    const locateBtn = document.getElementById(
-      'locateImageBtn',
-    )
-
-    // 如果元素不存在，直接返回（由 Hexo 插件动态创建）
-    if (!overlay) return
-
-    // 获取所有文章图片
-    const images = Array.from(
-      document.querySelectorAll('.article-text img'),
-    )
-
-    // 如果没有图片，返回
+    const images = Array.from(document.querySelectorAll('.article-text img'))
     if (images.length === 0) return
 
-    // 存储图片信息
-    const imageList = images.map((img) => ({
-      src: img.getAttribute('src'),
-      alt: img.getAttribute('alt') || '图片',
-      element: img,
-    }))
+    const imageList = images.map((img) => {
+      const fig = img.closest('figure')
+      const figCap = fig ? fig.querySelector('figcaption') : null
+      const capText =
+        (figCap && figCap.textContent ? figCap.textContent.trim() : '') ||
+        (img.getAttribute('alt') || '').trim()
+      return {
+        src: img.currentSrc || img.getAttribute('src') || img.src,
+        alt: capText,
+        element: img,
+      }
+    })
+
+    const isSingle = imageList.length <= 1
+    overlay.classList.toggle('single-image', isSingle)
+    if (thumbnailNav) {
+      thumbnailNav.classList.toggle('is-single', isSingle)
+    }
 
     let currentIndex = 0
+    let loadToken = 0
     const preloadedImages = new Map()
-    let isUserScrollingThumbnails = false
-    let scrollTimeout = null
-    let autoScrollEnabled = true
 
-    // ===== 缩放、拖拽、旋转相关变量 =====
+    // Transform state
     let scale = 1
     let translateX = 0
     let translateY = 0
-    let rotation = 0 // 新增：旋转角度（度）
+    let rotation = 0
     let isDragging = false
     let dragStartX = 0
     let dragStartY = 0
     let startTranslateX = 0
     let startTranslateY = 0
 
-    // 移动端手势变量
+    // Touch pinch state
     let initialDistance = 0
     let initialScale = 1
+    let indicatorTimer = null
 
-    // 创建缩放指示器
     const scaleIndicator = document.createElement('div')
     scaleIndicator.id = 'zoomScaleIndicator'
     scaleIndicator.className = 'zoom-scale-indicator'
     overlay.appendChild(scaleIndicator)
 
-    function updateScaleIndicator() {
-      const rotStr = rotation ? ` ${rotation}°` : ''
-      scaleIndicator.textContent = `${scale.toFixed(1)}x${rotStr}`
+    function updateScaleIndicator(silent) {
+      if (silent || !overlay.classList.contains('active')) return
+      const normRot = ((rotation % 360) + 360) % 360
+      const rotStr = normRot ? ` · ${normRot}°` : ''
+      scaleIndicator.textContent = `${Math.round(scale * 100)}%${rotStr}`
       scaleIndicator.classList.add('show')
-      clearTimeout(window.scaleIndicatorTimeout)
-      window.scaleIndicatorTimeout = setTimeout(() => {
+      clearTimeout(indicatorTimer)
+      indicatorTimer = setTimeout(() => {
         scaleIndicator.classList.remove('show')
-      }, 800)
+      }, 900)
     }
 
-    // 禁止图片默认拖拽行为
     zoomedImg.setAttribute('draggable', 'false')
 
-    // 应用变换到图片（缩放 + 平移 + 旋转）
-    function applyTransform() {
+    function applyTransform(silent) {
       zoomedImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale}) rotate(${rotation}deg)`
-      zoomedImg.style.cursor = isDragging
-        ? 'grabbing'
-        : scale > 1
-          ? 'grab'
-          : 'default'
-      updateScaleIndicator()
+      updateScaleIndicator(silent)
     }
 
-    // 重置缩放、位置和旋转
-    function resetTransform() {
+    function resetTransform(silent) {
       scale = 1
       translateX = 0
       translateY = 0
       rotation = 0
-      applyTransform()
+      zoomedImg.classList.remove('is-dragging')
+      applyTransform(silent)
     }
 
-    // 限制缩放范围（改为最大6）
     function clampScale(value) {
-      return Math.min(6, Math.max(0.5, value))
+      return Math.min(10, Math.max(0.25, value))
     }
 
-    // 旋转图片（每次90度）
+    function zoomTo(targetScale, focalX, focalY) {
+      let nextScale = clampScale(targetScale)
+      if (Math.abs(nextScale - 1) < 0.04) {
+        nextScale = 1
+      }
+      if (nextScale === scale) {
+        updateScaleIndicator(false)
+        return
+      }
+      const ratio = nextScale / scale
+      if (typeof focalX === 'number' && typeof focalY === 'number') {
+        const cx = window.innerWidth / 2
+        const cy = window.innerHeight / 2
+        const ox = focalX - cx
+        const oy = focalY - cy
+        translateX = ox - (ox - translateX) * ratio
+        translateY = oy - (oy - translateY) * ratio
+      } else {
+        translateX *= ratio
+        translateY *= ratio
+      }
+      scale = nextScale
+      applyTransform(false)
+    }
+
     function rotateImage(delta) {
-      rotation = (rotation + delta) % 360
-      applyTransform()
+      rotation += delta
+      applyTransform(false)
     }
 
-    // 步进缩放（每次0.1倍）
-    function zoomStep(delta) {
-      scale = clampScale(scale + delta)
-      applyTransform()
+    function zoomByFactor(factor) {
+      zoomTo(scale * factor)
     }
 
-    // 定位并关闭
     function locateAndClose() {
-      const targetImage = imageList[currentIndex].element
+      const item = imageList[currentIndex]
+      const targetImage = item && item.element
+      closeZoom()
       if (targetImage) {
-        targetImage.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center',
-          inline: 'center',
+        requestAnimationFrame(() => {
+          targetImage.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+            inline: 'center',
+          })
         })
       }
-      closeZoom()
     }
 
-    // ===== 鼠标/触摸滚轮缩放 =====
-    zoomedImg.addEventListener(
+    // Wheel zoom anywhere on overlay (except thumbnail horizontal scroller)
+    overlay.addEventListener(
       'wheel',
       (e) => {
+        if (!overlay.classList.contains('active')) return
+        if (e.target.closest && e.target.closest('.thumbnail-nav')) return
         e.preventDefault()
-        const delta = e.deltaY > 0 ? -0.1 : 0.1
-        scale = clampScale(scale + delta)
-        applyTransform()
+        const factor = e.deltaY > 0 ? 1 / 1.15 : 1.15
+        zoomTo(scale * factor, e.clientX, e.clientY)
       },
       { passive: false },
     )
 
-    // ===== 鼠标拖拽 =====
+    // Mouse drag panning (left button only)
     zoomedImg.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return
       e.preventDefault()
       isDragging = true
       dragStartX = e.clientX
       dragStartY = e.clientY
       startTranslateX = translateX
       startTranslateY = translateY
-      zoomedImg.style.cursor = 'grabbing'
+      zoomedImg.classList.add('is-dragging')
     })
 
     window.addEventListener('mousemove', (e) => {
       if (!isDragging) return
       e.preventDefault()
-      const dx = e.clientX - dragStartX
-      const dy = e.clientY - dragStartY
-      translateX = startTranslateX + dx
-      translateY = startTranslateY + dy
-      applyTransform()
+      translateX = startTranslateX + (e.clientX - dragStartX)
+      translateY = startTranslateY + (e.clientY - dragStartY)
+      zoomedImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale}) rotate(${rotation}deg)`
     })
 
-    window.addEventListener('mouseup', () => {
-      if (isDragging) {
-        isDragging = false
-        zoomedImg.style.cursor =
-          scale > 1 ? 'grab' : 'default'
-      }
-    })
+    function stopDragging() {
+      if (!isDragging) return
+      isDragging = false
+      zoomedImg.classList.remove('is-dragging')
+    }
 
-    // ===== 移动端触摸事件 =====
+    window.addEventListener('mouseup', stopDragging)
+    window.addEventListener('blur', stopDragging)
+
+    // Touch pan & pinch-to-zoom
     function getDistance(touches) {
       const dx = touches[0].clientX - touches[1].clientX
       const dy = touches[0].clientY - touches[1].clientY
@@ -205,22 +210,20 @@
     zoomedImg.addEventListener(
       'touchstart',
       (e) => {
-        e.preventDefault()
         const touches = e.touches
-
         if (touches.length === 1) {
-          // 单指：准备拖拽
           isDragging = true
           dragStartX = touches[0].clientX
           dragStartY = touches[0].clientY
           startTranslateX = translateX
           startTranslateY = translateY
-          zoomedImg.style.cursor = 'grabbing'
+          zoomedImg.classList.add('is-dragging')
         } else if (touches.length === 2) {
-          // 双指：准备缩放
+          e.preventDefault()
           isDragging = false
           initialDistance = getDistance(touches)
           initialScale = scale
+          zoomedImg.classList.add('is-dragging')
         }
       },
       { passive: false },
@@ -229,41 +232,28 @@
     zoomedImg.addEventListener(
       'touchmove',
       (e) => {
-        e.preventDefault()
         const touches = e.touches
-
         if (touches.length === 1 && isDragging) {
-          // 单指拖拽
-          const dx = touches[0].clientX - dragStartX
-          const dy = touches[0].clientY - dragStartY
-          translateX = startTranslateX + dx
-          translateY = startTranslateY + dy
-          applyTransform()
-        } else if (touches.length === 2) {
-          // 双指缩放
+          e.preventDefault()
+          translateX = startTranslateX + (touches[0].clientX - dragStartX)
+          translateY = startTranslateY + (touches[0].clientY - dragStartY)
+          zoomedImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale}) rotate(${rotation}deg)`
+        } else if (touches.length === 2 && initialDistance > 0) {
+          e.preventDefault()
           const currentDistance = getDistance(touches)
-          if (initialDistance > 0) {
-            const newScale = clampScale(
-              initialScale *
-                (currentDistance / initialDistance),
-            )
-            scale = newScale
-            applyTransform()
-          }
+          scale = clampScale(initialScale * (currentDistance / initialDistance))
+          applyTransform(false)
         }
       },
       { passive: false },
     )
 
     zoomedImg.addEventListener('touchend', (e) => {
-      e.preventDefault()
       if (e.touches.length === 0) {
         isDragging = false
         initialDistance = 0
-        zoomedImg.style.cursor =
-          scale > 1 ? 'grab' : 'default'
+        zoomedImg.classList.remove('is-dragging')
       } else if (e.touches.length === 1) {
-        // 从双指变成单指，切换为拖拽模式
         isDragging = true
         dragStartX = e.touches[0].clientX
         dragStartY = e.touches[0].clientY
@@ -273,231 +263,155 @@
       }
     })
 
-    // ===== 原有功能继续 =====
-
-    // 监听缩略图容器的滚动事件
-    thumbnailContainer.addEventListener(
-      'scroll',
-      function () {
-        isUserScrollingThumbnails = true
-        autoScrollEnabled = false
-
-        if (scrollTimeout) {
-          clearTimeout(scrollTimeout)
-        }
-
-        scrollTimeout = setTimeout(function () {
-          isUserScrollingThumbnails = false
-          autoScrollEnabled = true
-        }, 2000)
-      },
-      { passive: true },
-    )
-
-    // 监听鼠标移入/移出
-    thumbnailContainer.addEventListener(
-      'mouseenter',
-      function () {
-        autoScrollEnabled = false
-        if (scrollTimeout) {
-          clearTimeout(scrollTimeout)
-        }
-      },
-    )
-
-    thumbnailContainer.addEventListener(
-      'mouseleave',
-      function () {
-        scrollTimeout = setTimeout(function () {
-          autoScrollEnabled = true
-          isUserScrollingThumbnails = false
-        }, 1000)
-      },
-    )
-
-    // 生成缩略图
+    // Thumbnails
     function generateThumbnails() {
+      if (!thumbnailContainer || isSingle) return
       thumbnailContainer.innerHTML = ''
       imageList.forEach((img, index) => {
         const thumb = document.createElement('img')
         thumb.src = img.src
-        thumb.alt = img.alt
+        thumb.alt = img.alt || `图片 ${index + 1}`
+        thumb.loading = 'lazy'
         thumb.className =
-          'thumbnail' +
-          (index === currentIndex ? ' active' : '')
-        thumb.addEventListener('click', () => {
-          autoScrollEnabled = false
-          isUserScrollingThumbnails = true
-
+          'thumbnail' + (index === currentIndex ? ' active' : '')
+        thumb.addEventListener('click', (e) => {
+          e.stopPropagation()
           showImage(index)
-
-          if (scrollTimeout) {
-            clearTimeout(scrollTimeout)
-          }
-          scrollTimeout = setTimeout(function () {
-            autoScrollEnabled = true
-            isUserScrollingThumbnails = false
-          }, 1500)
         })
         thumbnailContainer.appendChild(thumb)
       })
     }
 
-    // 预加载图片
     function preloadImage(index) {
       if (index < 0 || index >= imageList.length) return
       if (preloadedImages.has(index)) return
-
       const img = new Image()
       img.src = imageList[index].src
       preloadedImages.set(index, img)
     }
 
-    // 预加载相邻图片
     function preloadAdjacent(index) {
       preloadImage(index - 1)
       preloadImage(index)
       preloadImage(index + 1)
     }
 
-    // 智能滚动缩略图
-    function smartScrollToThumbnail(thumb) {
-      thumb.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-        inline: 'center',
-      })
-    }
-
-    // 显示指定索引的图片
     function showImage(index) {
       if (index < 0 || index >= imageList.length) return
 
       currentIndex = index
+      const token = ++loadToken
       const imgData = imageList[currentIndex]
 
-      // 重置缩放、位置和旋转
-      resetTransform()
+      resetTransform(true)
 
-      // 显示加载动画
-      loading.style.display = 'block'
-      zoomedImg.style.opacity = '0.5'
-
-      // 更新图片
+      if (loading) loading.style.display = 'block'
+      zoomedImg.style.opacity = '0.45'
       zoomedImg.src = imgData.src
-      zoomedImg.alt = imgData.alt
-      caption.textContent = imgData.alt
+      zoomedImg.alt = imgData.alt || '图片预览'
+      if (caption) caption.textContent = imgData.alt || ''
 
-      // 图片加载完成
       const tempImg = new Image()
-      tempImg.onload = function () {
-        loading.style.display = 'none'
+      let settled = false
+      const finishLoad = (failed) => {
+        if (settled || token !== loadToken) return
+        settled = true
+        if (loading) loading.style.display = 'none'
         zoomedImg.style.opacity = '1'
-        preloadAdjacent(currentIndex)
+        if (failed && caption) {
+          caption.textContent = (imgData.alt || '图片') + ' (加载失败)'
+        } else {
+          preloadAdjacent(currentIndex)
+        }
       }
-      tempImg.onerror = function () {
-        loading.style.display = 'none'
-        zoomedImg.style.opacity = '1'
-        caption.textContent = imgData.alt + ' (加载失败)'
-      }
+
+      tempImg.onload = () => finishLoad(false)
+      tempImg.onerror = () => finishLoad(true)
       tempImg.src = imgData.src
-
-      if (tempImg.complete) {
-        tempImg.onload()
+      if (tempImg.complete && tempImg.naturalWidth > 0) {
+        finishLoad(false)
       }
 
-      // 更新 UI
       updateUI()
 
-      // 滚动缩略图
-      const activeThumb =
-        thumbnailContainer.children[currentIndex]
-      if (activeThumb) {
-        smartScrollToThumbnail(activeThumb)
+      if (thumbnailContainer && thumbnailContainer.children[currentIndex]) {
+        thumbnailContainer.children[currentIndex].scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+          inline: 'center',
+        })
       }
     }
 
-    // 更新 UI 状态
     function updateUI() {
-      // 更新计数器
-      counter.textContent =
-        currentIndex + 1 + ' / ' + imageList.length
+      if (counter) {
+        counter.textContent = `${currentIndex + 1} / ${imageList.length}`
+      }
+      if (prevBtn) prevBtn.disabled = currentIndex === 0
+      if (nextBtn) nextBtn.disabled = currentIndex === imageList.length - 1
 
-      // 更新导航按钮状态
-      prevBtn.disabled = currentIndex === 0
-      nextBtn.disabled =
-        currentIndex === imageList.length - 1
-
-      // 更新缩略图激活状态
-      Array.from(thumbnailContainer.children).forEach(
-        (thumb, idx) => {
-          if (idx === currentIndex) {
-            thumb.classList.add('active')
-          } else {
-            thumb.classList.remove('active')
-          }
-        },
-      )
+      if (thumbnailContainer) {
+        Array.from(thumbnailContainer.children).forEach((thumb, idx) => {
+          thumb.classList.toggle('active', idx === currentIndex)
+        })
+      }
     }
 
-    // 下一张
     function nextImage() {
       if (currentIndex < imageList.length - 1) {
         showImage(currentIndex + 1)
       }
     }
 
-    // 上一张
     function prevImage() {
       if (currentIndex > 0) {
         showImage(currentIndex - 1)
       }
     }
 
-    // 为每个图片添加点击事件
-    images.forEach((img, index) => {
-      img.addEventListener('click', function (e) {
-        e.preventDefault()
-        e.stopPropagation()
+    function openZoom(index) {
+      currentIndex = index
+      if (thumbnailContainer && thumbnailContainer.children.length === 0) {
+        generateThumbnails()
+      }
+      overlay.classList.add('active')
+      document.body.style.overflow = 'hidden'
+      showImage(currentIndex)
+    }
 
-        currentIndex = index
-
-        // 生成缩略图（如果还没有）
-        if (thumbnailContainer.children.length === 0) {
-          generateThumbnails()
-        }
-
-        // 显示遮罩层
-        overlay.classList.add('active')
-        document.body.style.overflow = 'hidden'
-
-        // 显示图片
-        showImage(currentIndex)
-      })
-    })
-
-    // 关闭功能
     function closeZoom() {
       overlay.classList.remove('active')
       document.body.style.overflow = ''
+      stopDragging()
+      clearTimeout(indicatorTimer)
+      scaleIndicator.classList.remove('show')
 
-      // 延迟清空图片
       setTimeout(() => {
         if (!overlay.classList.contains('active')) {
-          zoomedImg.src = ''
+          zoomedImg.removeAttribute('src')
           zoomedImg.alt = ''
-          // 重置变换
-          resetTransform()
+          resetTransform(true)
         }
-      }, 300)
+      }, 200)
     }
 
-    // 事件监听
+    // Bind article images
+    images.forEach((img, index) => {
+      img.addEventListener('click', (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        openZoom(index)
+      })
+    })
+
+    // Action Bar & Navigation Button Listeners
     if (closeBtn) {
-      closeBtn.addEventListener('click', closeZoom)
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation()
+        closeZoom()
+      })
     }
 
-    // 旋转按钮事件
     if (rotateLeftBtn) {
       rotateLeftBtn.addEventListener('click', (e) => {
         e.stopPropagation()
@@ -512,29 +426,27 @@
       })
     }
 
-    // 缩放按钮事件
     if (zoomInBtn) {
       zoomInBtn.addEventListener('click', (e) => {
         e.stopPropagation()
-        zoomStep(0.5)
+        zoomByFactor(1.3)
       })
     }
 
     if (zoomOutBtn) {
       zoomOutBtn.addEventListener('click', (e) => {
         e.stopPropagation()
-        zoomStep(-0.5)
+        zoomByFactor(1 / 1.3)
       })
     }
 
     if (zoomResetBtn) {
       zoomResetBtn.addEventListener('click', (e) => {
         e.stopPropagation()
-        resetTransform()
+        resetTransform(false)
       })
     }
 
-    // 定位按钮事件
     if (locateBtn) {
       locateBtn.addEventListener('click', (e) => {
         e.stopPropagation()
@@ -542,39 +454,33 @@
       })
     }
 
-    // 点击遮罩层关闭
-    overlay.addEventListener('click', function (e) {
-      return
-      if (
-        e.target === overlay ||
-        e.target.classList.contains('zoom-main-container')
-      ) {
-        closeZoom()
-      }
-    })
+    if (prevBtn) {
+      prevBtn.addEventListener('click', (e) => {
+        e.stopPropagation()
+        prevImage()
+      })
+    }
 
-    // 双击图片关闭并定位
-    zoomedImg.addEventListener('dblclick', () => {
+    if (nextBtn) {
+      nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation()
+        nextImage()
+      })
+    }
+
+    zoomedImg.addEventListener('dblclick', (e) => {
+      e.stopPropagation()
       locateAndClose()
     })
 
-    // 导航按钮
-    prevBtn.addEventListener('click', (e) => {
-      e.stopPropagation()
-      prevImage()
-    })
-
-    nextBtn.addEventListener('click', (e) => {
-      e.stopPropagation()
-      nextImage()
-    })
-
-    // 键盘操作
-    document.addEventListener('keydown', function (e) {
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
       if (!overlay.classList.contains('active')) return
 
       switch (e.key) {
         case 'Escape':
+          e.preventDefault()
+          e.stopImmediatePropagation()
           closeZoom()
           break
         case 'ArrowLeft':
@@ -585,24 +491,22 @@
           e.preventDefault()
           nextImage()
           break
-        case 'Enter':
+        case '+':
+        case '=':
           e.preventDefault()
-          locateAndClose()
+          zoomByFactor(1.3)
           break
-        case 'Home':
+        case '-':
+        case '_':
           e.preventDefault()
-          if (imageList.length > 0) showImage(0)
+          zoomByFactor(1 / 1.3)
           break
-        case 'End':
-          e.preventDefault()
-          if (imageList.length > 0)
-            showImage(imageList.length - 1)
-          break
+        case '0':
         case 'r':
         case 'R':
-          resetTransform()
+          e.preventDefault()
+          resetTransform(false)
           break
-        // 新增：旋转快捷键
         case '[':
         case '{':
           e.preventDefault()
@@ -613,63 +517,22 @@
           e.preventDefault()
           rotateImage(90)
           break
+        case 'Enter':
+          if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+            return
+          }
+          e.preventDefault()
+          locateAndClose()
+          break
+        case 'Home':
+          e.preventDefault()
+          if (imageList.length > 0) showImage(0)
+          break
+        case 'End':
+          e.preventDefault()
+          if (imageList.length > 0) showImage(imageList.length - 1)
+          break
       }
     })
-
-    // ===== 修改：只支持左右滑动切换图片，移除上下判断 =====
-    let touchStartX = 0
-    let touchStartY = 0
-    let touchEndX = 0
-    let touchEndY = 0
-
-    overlay.addEventListener(
-      'touchstart',
-      (e) => {
-        if (
-          e.target.closest('.thumbnail-nav') ||
-          e.target.closest('.zoom-nav-btn')
-        ) {
-          return
-        }
-        touchStartX = e.changedTouches[0].screenX
-        touchStartY = e.changedTouches[0].screenY
-      },
-      { passive: true },
-    )
-
-    overlay.addEventListener(
-      'touchend',
-      (e) => {
-        if (
-          e.target.closest('.thumbnail-nav') ||
-          e.target.closest('.zoom-nav-btn')
-        ) {
-          return
-        }
-        touchEndX = e.changedTouches[0].screenX
-        touchEndY = e.changedTouches[0].screenY
-        handleSwipe()
-      },
-      { passive: true },
-    )
-
-    function handleSwipe() {
-      return
-      const swipeThreshold = 50
-      const deltaX = touchEndX - touchStartX
-      const deltaY = touchEndY - touchStartY
-
-      // 只处理水平滑动，且水平位移大于垂直位移（防止误触）
-      if (
-        Math.abs(deltaX) > Math.abs(deltaY) &&
-        Math.abs(deltaX) > swipeThreshold
-      ) {
-        if (deltaX < 0) {
-          nextImage() // 向左滑动，下一张
-        } else {
-          prevImage() // 向右滑动，上一张
-        }
-      }
-    }
   }
 })()
